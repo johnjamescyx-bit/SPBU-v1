@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota & Struk SPBU Pertamina - BIO_SOLAR & PREMIUM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter untuk UI & Inconsolata/Courier Prime untuk font struk thermal autentik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        receipt: ['Inconsolata', 'Courier New', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styling Kertas Struk Thermal Realistis Sesuai Foto Referensi */
+        .receipt-paper {
+            font-family: 'Inconsolata', 'Courier New', monospace;
+            background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 50%, #f1f1f1 100%);
+            color: #2c2c2c; /* Warna tinta thermal dot-matrix realistis di layar */
+            box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.16), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+            position: relative;
+            letter-spacing: 0.01em;
+        }
+
+        /* Efek gerigi potongan kertas thermal atas & bawah di layar */
+        @media screen {
+            .receipt-paper::before,
+            .receipt-paper::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background-size: 10px 10px;
+            }
+            .receipt-paper::before {
+                top: -6px;
+                background-image: radial-gradient(circle at 5px 0, transparent 5px, #fafafa 5.5px);
+            }
+            .receipt-paper::after {
+                bottom: -6px;
+                background-image: radial-gradient(circle at 5px 5px, transparent 5px, #f1f1f1 5.5px);
+            }
+        }
+
+        /* Pengaturan Logo PNG di Kepala Struk */
+        .receipt-logo-img {
+            max-height: var(--logo-height, 38px);
+            max-width: 185px;
+            object-fit: contain;
+        }
+        .receipt-logo-grayscale {
+            filter: grayscale(100%) contrast(155%) brightness(95%);
+        }
+
+        /* Variabel Kustom Ukuran Font, Jarak Baris & Padding Struk */
+        #printable-receipt-area {
+            font-size: var(--receipt-font-size, 13px);
+            line-height: var(--receipt-line-height, 1.35);
+            padding-top: var(--receipt-pad-top, 24px);
+            padding-bottom: var(--receipt-pad-bottom, 24px);
+            padding-left: var(--receipt-pad-x, 22px);
+            padding-right: var(--receipt-pad-x, 22px);
+        }
+
+        /* Garis pemisah tipis putus-putus samar seperti cetakan SPBU */
+        .receipt-divider {
+            border-bottom: 1px dashed rgba(60, 60, 60, 0.35);
+            margin: 6px 0;
+        }
+
+        /* Garis pemisah titik-titik ("...") penuh selebar kertas struk thermal */
+        .receipt-dots {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            font-family: 'Inconsolata', 'Courier New', monospace;
+            font-size: calc(var(--receipt-font-size, 13px) - 1px);
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: rgba(44, 44, 44, 0.78);
+            margin: 6px 0;
+            user-select: none;
+        }
+
+        .receipt-dots::before {
+            content: "................................................................................";
+        }
+
+        /* Pengaturan Cetak Printer Thermal (58mm / 80mm) */
+        @media print {
+            @page {
+                margin: 0;
+                size: auto;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #printable-receipt-area,
+            #printable-receipt-area * {
+                visibility: visible;
+            }
+            #printable-receipt-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: var(--print-width, 80mm);
+                margin: 0 auto;
+                padding-top: var(--print-pad-top, 3mm) !important;
+                padding-bottom: var(--print-pad-bottom, 4mm) !important;
+                padding-left: var(--print-pad-x, 4mm) !important;
+                padding-right: var(--print-pad-x, 4mm) !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border: none !important;
+                font-size: var(--print-font-size, 11.5px) !important;
+                line-height: var(--receipt-line-height, 1.32) !important;
+            }
+            #printable-receipt-area .receipt-dots {
+                color: #000000 !important;
+                font-size: calc(var(--print-font-size, 11.5px) - 1px) !important;
+                margin: 4px 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Modal Konfirmasi Kustom -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center gap-3 text-red-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+                <!-- Identitas Aplikasi & SPBU -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-red-600 via-blue-700 to-emerald-600 text-white shadow-md shrink-0">
+                        <i class="fa-solid fa-gas-pump text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">E-NOTA SPBU</h1>
+                        <span id="header-spbu-code" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-mono">14202154</span>
+                    </div>
+                    <p id="header-spbu-name" class="text-xs text-slate-500 font-medium truncate max-w-[260px] sm:max-w-md">SPBU PEMATANG SIANTAR</p>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab -->
+            <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto">
+                <button onclick="switchTab('nota')" id="tab-btn-nota" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Buat Nota</span>
+                </button>
+                <button onclick="switchTab('riwayat')" id="tab-btn-riwayat" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Riwayat Transaksi</span>
+                    <span id="badge-history-count" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+                </button>
+                <button onclick="switchTab('pengaturan')" id="tab-btn-pengaturan" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Kelola SPBU & Harga</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+</header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== TAB 1: BUAT NOTA & LIVE PREVIEW STRUK ==================== -->
+        <section id="view-nota" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Kolom Kiri: Form Input Transaksi (7 Kolom) -->
+            <div class="lg:col-span-7 space-y-5 no-print">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Input Data Nota SPBU</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Isi detail pengisian BBM untuk menghasilkan struk thermal otomatis</p>
+                        </div>
+                        <button type="button" onclick="resetToSampleReceipt()" class="text-xs font-semibold text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Muat ulang contoh data nota">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>Contoh Nota</span>
+                        </button>
+                    </div>
+
+                    <form id="transaction-form" class="space-y-5" onsubmit="event.preventDefault();">
+                        
+                        <!-- 0. Pemilih SPBU Aktif (Multi-SPBU) -->
+                        <div class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="active-spbu-select" class="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-building-flag text-blue-700"></i>
+                                    <span>Lokasi / Cabang SPBU Aktif</span>
+                                </label>
+                                <button type="button" onclick="openAddSpbuModal()" class="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shadow-2xs transition flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Tambah SPBU</span>
+                                </button>
+                            </div>
+                            <select id="active-spbu-select" onchange="switchActiveSpbu(this.value)" class="w-full px-3.5 py-2.5 text-xs sm:text-sm font-bold bg-white border border-blue-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"></select>
+                            <p id="active-spbu-subinfo" class="text-[11px] text-slate-600 mt-1.5 font-mono truncate">JL. PEMATANG SIANTAR-T.TINGGI</p>
+                        </div>
+
+                        <!-- 1. Pilihan Jenis BBM -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Pilih Jenis BBM</label>
+                            <div class="grid grid-cols-2 gap-3.5">
+                                <!-- BIO_SOLAR -->
+                                <button type="button" id="btn-fuel-solar" onclick="selectFuel('BIO_SOLAR')" class="relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white shadow-md transition-all text-left">
+                                    <div class="flex items-center justify-between w-full mb-1">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-700 text-slate-200 tracking-wide">SUBSIDI / SOLAR</span>
+                                        <i id="check-solar" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                                    </div>
+                                    <span class="text-lg sm:text-xl font-extrabold tracking-tight font-mono">BIO_SOLAR</span>
+                                    <span id="card-price-solar" class="text-xs sm:text-sm font-mono text-slate-300 mt-1">Harga Jual: Rp 6,800/L</span>
+                                </button>
+
+                                <!-- PREMIUM -->
+                                <button type="button" id="btn-fuel-premium" onclick="selectFuel('PREMIUM')" class="relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-amber-50/70 hover:bg-amber-100/70 text-slate-800 transition-all text-left">
+                                    <div class="flex items-center justify-between w-full mb-1">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-400 text-amber-950 tracking-wide">BENSIN / RON 88</span>
+                                        <i id="check-premium" class="fa-solid fa-circle-check text-amber-600 text-lg hidden"></i>
+                                    </div>
+                                    <span class="text-lg sm:text-xl font-extrabold tracking-tight font-mono text-slate-900">PREMIUM</span>
+                                    <span id="card-price-premium" class="text-xs sm:text-sm font-mono text-slate-600 mt-1">Harga Jual: Rp 10,000/L</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Mode Perhitungan & Nominal/Volume -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-600">2. Input Volume / Nominal Dibayar</label>
+                                <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
+                                    <button type="button" id="mode-btn-liter" onclick="setInputMode('LITER')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">
+                                        Berdasarkan Liter (L)
+                                    </button>
+                                    <button type="button" id="mode-btn-rupiah" onclick="setInputMode('RUPIAH')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                                        Berdasarkan Rupiah (Rp)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Input Volume (Liter) -->
+                            <div id="input-group-liter" class="space-y-2.5">
+                                <div>
+                                    <label for="input-liter" class="block text-xs font-semibold text-slate-700 mb-1">Volume Pengisian (Liter)</label>
+                                    <div class="relative">
+                                        <input type="number" id="input-liter" min="0" step="0.01" value="34.56" oninput="handleAmountChange('LITER')" class="w-full pl-4 pr-16 py-3 text-lg font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Contoh: 34.56">
+                                        <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-500 font-bold text-sm">liter</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="quickLiter(5)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">5 L</button>
+                                    <button type="button" onclick="quickLiter(10)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">10 L</button>
+                                    <button type="button" onclick="quickLiter(20)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">20 L</button>
+                                    <button type="button" onclick="quickLiter(34.56)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">34.56 L</button>
+                                    <button type="button" onclick="quickLiter(50)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">50 L</button>
+                                </div>
+                            </div>
+
+                            <!-- Input Nominal Dibayar Konsumen (Rp) -->
+                            <div id="input-group-rupiah" class="space-y-2.5 hidden">
+                                <div>
+                                    <label for="input-rupiah" class="block text-xs font-semibold text-slate-700 mb-1">Nominal Dibayar Konsumen (Rp)</label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-500 font-bold">Rp</span>
+                                        <input type="number" id="input-rupiah" min="0" step="100" value="235035" oninput="handleAmountChange('RUPIAH')" class="w-full pl-11 pr-4 py-3 text-lg font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Contoh: 100000">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="quickRupiah(50000)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">Rp 50.000</button>
+                                    <button type="button" onclick="quickRupiah(100000)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">Rp 100.000</button>
+                                    <button type="button" onclick="quickRupiah(200000)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">Rp 200.000</button>
+                                    <button type="button" onclick="quickRupiah(300000)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">Rp 300.000</button>
+                                    <button type="button" onclick="quickRupiah(500000)" class="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">Rp 500.000</button>
+                                </div>
+                            </div>
+
+                            <!-- Ringkasan Kalkulasi Subsidi & Total Penjualan -->
+                            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/80">
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                    <span class="text-[10px] font-semibold text-slate-500 block">Tanpa Subsidi</span>
+                                    <span id="calc-tanpa-subsidi" class="text-xs sm:text-sm font-bold font-mono text-slate-700">756,674</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-200/70">
+                                    <span class="text-[10px] font-semibold text-emerald-600 block">Subsidi Pemerintah</span>
+                                    <span id="calc-subsidi-pemerintah" class="text-xs sm:text-sm font-bold font-mono text-emerald-700">521,639</span>
+                                </div>
+                                <div class="bg-blue-50/70 p-2.5 rounded-xl border border-blue-200">
+                                    <span class="text-[10px] font-bold text-blue-700 block">Dibayar Konsumen</span>
+                                    <span id="calc-dibayar-konsumen" class="text-xs sm:text-sm font-extrabold font-mono text-blue-800">235,035</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Detail Pompa, Operator, Shift, Plat Nomor & Pembayaran -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="input-pump" class="block text-xs font-semibold text-slate-700 mb-1">Pulau / Pompa</label>
+                                <input type="text" id="input-pump" value="10" oninput="updateReceiptPreview()" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: 10">
+                            </div>
+
+                            <div>
+                                <label for="input-operator" class="block text-xs font-semibold text-slate-700 mb-1">Operator</label>
+                                <input type="text" id="input-operator" value="IMAM" oninput="this.value = this.value.toUpperCase(); updateReceiptPreview()" class="w-full px-3.5 py-2.5 text-sm font-bold uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Nama Operator">
+                            </div>
+
+                            <div>
+                                <label for="input-plate" class="block text-xs font-semibold text-slate-700 mb-1">No. Plat Kendaraan</label>
+                                <input type="text" id="input-plate" value="BK9154TQ" oninput="this.value = this.value.toUpperCase(); updateReceiptPreview()" class="w-full px-3.5 py-2.5 text-sm font-bold uppercase font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: BK9154TQ">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="input-cash" class="text-xs font-semibold text-slate-700">CASH (Uang Tunai)</label>
+                                    <button type="button" onclick="setExactCash()" class="text-[11px] font-semibold text-blue-600 hover:underline">Uang Pas</button>
+                                </div>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-xs font-bold">Rp</span>
+                                    <input type="number" id="input-cash" value="272000" step="500" oninput="updateReceiptPreview()" class="w-full pl-9 pr-3.5 py-2.5 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Kosong = Uang Pas">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Shift, No. Transaksi & Waktu -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-2 border-t border-slate-100">
+                            <div>
+                                <label for="input-shift" class="block text-xs font-semibold text-slate-700 mb-1">Shift</label>
+                                <input type="text" id="input-shift" value="1" oninput="updateReceiptPreview()" class="w-full px-3.5 py-2 text-sm font-mono font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="1">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="input-trans-no" class="text-xs font-semibold text-slate-700">No. Trans</label>
+                                    <button type="button" onclick="incrementTransNumber()" class="text-[11px] font-semibold text-blue-600 hover:underline">+1</button>
+                                </div>
+                                <input type="text" id="input-trans-no" value="178806" oninput="updateReceiptPreview()" class="w-full px-3.5 py-2 text-sm font-mono font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="178806">
+                            </div>
+
+                            <div class="col-span-2 sm:col-span-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="input-datetime" class="text-xs font-semibold text-slate-700">Waktu</label>
+                                    <button type="button" onclick="syncCurrentDateTime()" class="text-[11px] font-semibold text-blue-600 hover:underline">Sekarang</button>
+                                </div>
+                                <input type="datetime-local" id="input-datetime" step="1" value="2026-11-30T10:06:38" oninput="manualDateChanged = true; updateReceiptPreview()" class="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Live Preview Struk Thermal (5 Kolom) -->
+            <div class="lg:col-span-5 space-y-4">
+                
+                <!-- Bar Kontrol Ukuran Kertas & Tampilan Struk Thermal -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5 space-y-3 no-print">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Pratinjau Struk</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="toggleReceiptFormatPanel()" id="btn-toggle-format" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-1">
+                                <i class="fa-solid fa-sliders"></i>
+                                <span>Atur Font & Posisi</span>
+                            </button>
+                            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                                <button type="button" id="paper-58-btn" onclick="setPaperWidth('58mm')" class="px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition">58mm</button>
+                                <button type="button" id="paper-80-btn" onclick="setPaperWidth('80mm')" class="px-2 py-0.5 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition">80mm</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Edit Posisi, Format & Ukuran Font Struk (Live) -->
+                    <div id="receipt-format-panel" class="hidden pt-3 border-t border-slate-100 space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Ukuran Font</span>
+                                    <span id="lbl-font-size" class="font-mono text-blue-700">13px</span>
+                                </div>
+                                <input type="range" id="ctrl-font-size" min="9" max="17" step="0.5" value="13" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Spasi Baris</span>
+                                    <span id="lbl-line-height" class="font-mono text-blue-700">1.35</span>
+                                </div>
+                                <input type="range" id="ctrl-line-height" min="1.05" max="1.80" step="0.05" value="1.35" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Margin Kiri/Kanan</span>
+                                    <span id="lbl-pad-x" class="font-mono text-blue-700">4mm</span>
+                                </div>
+                                <input type="range" id="ctrl-pad-x" min="0" max="12" step="1" value="4" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Margin Atas Cetak</span>
+                                    <span id="lbl-pad-top" class="font-mono text-blue-700">3mm</span>
+                                </div>
+                                <input type="range" id="ctrl-pad-top" min="0" max="20" step="1" value="3" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Tinggi Logo PNG</span>
+                                    <span id="lbl-logo-height" class="font-mono text-blue-700">38px</span>
+                                </div>
+                                <input type="range" id="ctrl-logo-height" min="20" max="80" step="2" value="38" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Posisi Header & Logo</label>
+                                <select id="ctrl-header-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                    <option value="center">Rata Tengah (Center)</option>
+                                    <option value="left">Rata Kiri (Left)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Posisi Teks Footer</label>
+                                <select id="ctrl-footer-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                    <option value="center">Rata Tengah (Center)</option>
+                                    <option value="left">Rata Kiri (Left)</option>
+                                    <option value="justify">Rata Kiri-Kanan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1">Garis Pemisah</label>
+                                <select id="ctrl-divider-style" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                    <option value="dots">Titik-Titik (......)</option>
+                                    <option value="none">Tanpa Garis (Polos)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <button type="button" onclick="resetReceiptFormatStyle()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 underline">Reset Format Bawaan</button>
+                            <span class="text-[11px] text-emerald-700 font-semibold"><i class="fa-solid fa-check"></i> Otomatis tersimpan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kertas Struk Thermal SPBU Pertamina (Tata Letak Sesuai Foto Referensi) -->
+                <div class="flex justify-center py-2">
+                    <div id="printable-receipt-area" class="receipt-paper w-full max-w-[335px] select-all">
+                        
+                        <!-- 1. Header Logo PNG & Identitas SPBU -->
+                        <div id="rec-header-block" class="text-center mb-2">
+                            <!-- Logo PNG yang diunggah -->
+                            <div id="rec-logo-container" class="hidden justify-center items-center mb-1.5">
+                                <img id="rec-logo-img" src="" alt="Logo SPBU" class="receipt-logo-img receipt-logo-grayscale" onerror="handleReceiptLogoError()">
+                            </div>
+                            <!-- Placeholder rapi jika belum upload PNG (hanya tampil di layar agar user tahu posisi logo) -->
+                            <div id="rec-logo-placeholder" class="no-print mb-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-dashed border-slate-400/70 text-[10px] text-slate-500 cursor-pointer hover:bg-slate-200/50 transition" onclick="switchTab('pengaturan')" title="Klik untuk upload logo PNG">
+                                <i class="fa-regular fa-image"></i>
+                                <span>[Upload Logo PNG di Pengaturan]</span>
+                            </div>
+
+                            <div id="rec-spbu-code" class="tracking-wide">14202154</div>
+                            <div id="rec-spbu-name" class="uppercase">SPBU PEMATANG SIANTAR</div>
+                            <div id="rec-spbu-address" class="uppercase">JL. PEMATANG SIANTAR-T.TINGGI</div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Header SPBU -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 2. Baris Info Transaksi (Shift, No. Trans, Waktu) -->
+                        <div class="mb-2">
+                            <div class="flex justify-between items-baseline">
+                                <span>Shift: <span id="rec-shift">1</span></span>
+                                <span>No. Trans: <span id="rec-trans-no">178806</span></span>
+                            </div>
+                            <div>
+                                <span>Waktu: <span id="rec-datetime">30/11/2026 10:06:38</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Info Transaksi -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 3. Detail Pulau/Pompa, Operator, Jenis BBM, Volume (Titik Dua Sejajar) -->
+                        <div class="mb-2 space-y-0.5">
+                            <div class="flex">
+                                <span class="w-[118px] shrink-0">Pulau/Pompa</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-pump">10</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[118px] shrink-0">Operator</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-operator">IMAM</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[118px] shrink-0">Jenis BBM</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-fuel-name">BIO_SOLAR</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[118px] shrink-0">Volume</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-volume">34.56 liter</span>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Detail Pompa & BBM -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 4. Informasi Harga BBM (Rp/Liter) -->
+                        <div class="mb-2 space-y-0.5">
+                            <div>Informasi Harga BBM (Rp/Liter)</div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Harga Non Subsidi</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-price-nonsubsidi" class="w-[68px] text-right">21,892</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Subsidi Pemerintah</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-price-subsidi" class="w-[68px] text-right">15,092</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Harga Jual</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-price-jual" class="w-[68px] text-right">6,800</span>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Informasi Harga BBM -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 5. Total Penjualan (Rp) -->
+                        <div class="mb-2 space-y-0.5">
+                            <div>Total Penjualan (Rp)</div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Tanpa Subsidi</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-total-nonsubsidi" class="w-[68px] text-right">756,674</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Subsidi Pemerintah</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-total-subsidi" class="w-[68px] text-right">521,639</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[168px] shrink-0">Dibayar Konsumen</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-total-konsumen" class="w-[68px] text-right">235,035</span>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Total Penjualan -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 6. CASH & CHANGE (Nominal turun 1 baris di bawah label, rata kanan seperti foto referensi) -->
+                        <div class="my-2 space-y-2">
+                            <div>
+                                <div>CASH</div>
+                                <div id="rec-cash" class="text-right">272,000</div>
+                            </div>
+                            <div>
+                                <div>CHANGE</div>
+                                <div id="rec-change" class="text-right">-36,965</div>
+                            </div>
+                        </div>
+
+                        <!-- Pemisah titik-titik setelah Pembayaran CASH/CHANGE -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 7. No. Plat -->
+                        <div id="rec-plate-row" class="my-2 flex">
+                            <span class="w-[82px] shrink-0">No. Plat</span>
+                            <span class="mr-1.5">:</span>
+                            <span id="rec-plate">BK9154TQ</span>
+                        </div>
+
+                        <!-- Pemisah titik-titik sebelum Catatan Subsidi Pemerintah -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+
+                        <!-- 8. Catatan Subsidi Pemerintah -->
+                        <div id="rec-footer-block" class="mt-2 text-center px-1">
+                            <p id="rec-footer-text">Anda mendapat subsidi dari Pemerintah sebesar Rp 521,639 (Perhitungan Subsidi Unaudited atau Estimasi). Gunakan BBM Subsidi secara bijak.</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Simpan & Cetak -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 space-y-2.5 no-print">
+                    <button type="button" onclick="saveAndPrintReceipt()" class="w-full py-3.5 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-print text-base"></i>
+                        <span>Simpan & Cetak Struk</span>
+                    </button>
+                    <button type="button" onclick="saveAndNextTransaction()" class="w-full py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Simpan & Buat Nota Berikutnya</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: RIWAYAT TRANSAKSI ==================== -->
+        <section id="view-riwayat" class="hidden space-y-6 no-print">
+            
+            <!-- Ringkasan Statistik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-500">Total Transaksi</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                    </div>
+                    <div id="stat-total-count" class="text-2xl font-extrabold text-slate-900 mt-2">0</div>
+                    <div class="text-xs text-slate-500 mt-1">Nota tersimpan</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-500">Total Dibayar Konsumen</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-rupiah-sign"></i></span>
+                    </div>
+                    <div id="stat-total-revenue" class="text-2xl font-extrabold text-blue-700 mt-2 font-mono">Rp 0</div>
+                    <div class="text-xs text-slate-500 mt-1">Total penjualan bersih</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-500">Total Volume BBM</span>
+                        <span class="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center"><i class="fa-solid fa-droplet"></i></span>
+                    </div>
+                    <div id="stat-total-liter" class="text-2xl font-extrabold text-slate-900 mt-2 font-mono">0.00 L</div>
+                    <div id="stat-liter-breakdown" class="text-xs text-slate-500 mt-1">Solar: 0 L | Premium: 0 L</div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase text-slate-500">Total Subsidi Tersalurkan</span>
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                    </div>
+                    <div id="stat-total-subsidi" class="text-2xl font-extrabold text-emerald-700 mt-2 font-mono">Rp 0</div>
+                    <div class="text-xs text-slate-500 mt-1">Akumulasi subsidi pemerintah</div>
+                </div>
+            </div>
+
+            <!-- Daftar Riwayat -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Daftar Riwayat Transaksi</h2>
+                        <p class="text-xs text-slate-500">Klik <strong>Muat / Cetak Ulang</strong> untuk membuka kembali nota di layar pratinjau</p>
+                    </div>
+                    
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="history-search" oninput="renderHistoryTable()" placeholder="Cari No. Trans, Plat, Operator..." class="pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none w-56">
+                        </div>
+
+                        <select id="history-filter-fuel" onchange="renderHistoryTable()" class="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="ALL">Semua BBM</option>
+                            <option value="BIO_SOLAR">BIO_SOLAR</option>
+                            <option value="PREMIUM">PREMIUM</option>
+                        </select>
+
+                        <button type="button" onclick="confirmClearAllHistory()" class="px-3.5 py-2 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Hapus Semua</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">No. Trans & SPBU</th>
+                                <th class="py-3.5 px-4">Jenis BBM</th>
+                                <th class="py-3.5 px-4">Volume</th>
+                                <th class="py-3.5 px-4">Dibayar Konsumen</th>
+                                <th class="py-3.5 px-4">Subsidi</th>
+                                <th class="py-3.5 px-4">Pompa / Plat / Op</th>
+                                <th class="py-3.5 px-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State Riwayat -->
+                <div id="history-empty-state" class="p-10 text-center hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-receipt text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">Belum Ada Riwayat Transaksi</h3>
+                    <p class="text-xs text-slate-500 mt-1">Transaksi yang disimpan atau dicetak akan muncul di sini.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: PENGATURAN MULTI-SPBU & HARGA ==================== -->
+        <section id="view-pengaturan" class="hidden max-w-5xl mx-auto no-print space-y-6">
+            
+            <!-- 0. Manajemen Daftar Multi-SPBU -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-gas-pump text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Daftar Cabang / Lokasi SPBU (Multi-SPBU)</h2>
+                            <p class="text-xs text-slate-500">Pilih SPBU aktif atau tambah profil SPBU lain untuk mencetak nota berbeda cabang</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openAddSpbuModal()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah SPBU Baru</span>
+                    </button>
+                </div>
+
+                <div id="spbu-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </div>
+
+            <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-6">
+                
+                <!-- 1. Pengaturan Logo PNG Struk -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center">
+                            <i class="fa-solid fa-image text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Logo Struk SPBU (Format PNG)</h2>
+                            <p class="text-xs text-slate-500">Unggah logo resmi SPBU/Pertamina berformat .png untuk bagian atas struk</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="w-44 h-20 rounded-xl bg-white border border-dashed border-slate-300 flex items-center justify-center p-2 shrink-0 overflow-hidden">
+                            <img id="settings-logo-preview" src="https://placehold.co/180x60/f8fafc/64748b?text=Belum+Ada+PNG" alt="Pratinjau Logo PNG" class="max-h-full max-w-full object-contain receipt-logo-grayscale">
+                        </div>
+
+                        <div class="flex-1 space-y-2.5">
+                            <input type="file" id="set-logo-file" accept="image/png,.png" onchange="handleLogoFileUpload(event)" class="hidden">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" onclick="document.getElementById('set-logo-file').click()" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>Upload Logo PNG</span>
+                                </button>
+                                <button type="button" id="btn-remove-logo" onclick="removeCustomLogo()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition flex items-center gap-1.5 hidden">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Hapus Logo</span>
+                                </button>
+                            </div>
+
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none pt-1">
+                                <input type="checkbox" id="set-logo-grayscale" checked onchange="togglePreviewGrayscale(this.checked)" class="rounded text-blue-600 focus:ring-blue-500">
+                                <span>Mode Hitam-Putih (Thermal) agar logo tajam saat dicetak</span>
+                            </label>
+                            <p class="text-[11px] text-slate-500">Hanya mendukung file berformat <strong>.png</strong> (maksimal 1 MB). Tersimpan otomatis di browser.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Pengaturan Harga Jual & Harga Non Subsidi per Liter -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i class="fa-solid fa-tags text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Pengaturan Harga BBM & Subsidi (Rp/Liter)</h2>
+                            <p class="text-xs text-slate-500">Subsidi Pemerintah/Liter dihitung otomatis dari selisih Harga Non Subsidi dikurangi Harga Jual</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Pengaturan BIO_SOLAR -->
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-extrabold font-mono text-slate-900">BIO_SOLAR</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">SOLAR</span>
+                            </div>
+                            <div>
+                                <label for="set-solar-nonsubsidi" class="block text-xs font-semibold text-slate-600 mb-1">Harga Non Subsidi (Rp/Liter)</label>
+                                <input type="number" id="set-solar-nonsubsidi" required min="0" step="1" oninput="updateSettingsSubsidyPreview()" class="w-full px-3.5 py-2 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="set-solar-jual" class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual Konsumen (Rp/Liter)</label>
+                                <input type="number" id="set-solar-jual" required min="1" step="1" oninput="updateSettingsSubsidyPreview()" class="w-full px-3.5 py-2 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div class="pt-1 flex justify-between items-center text-xs border-t border-slate-200">
+                                <span class="text-slate-500 font-medium">Subsidi Pemerintah / Liter:</span>
+                                <span id="preview-solar-subsidi" class="font-mono font-bold text-emerald-700">Rp 15,092</span>
+                            </div>
+                        </div>
+
+                        <!-- Pengaturan PREMIUM -->
+                        <div class="p-4 rounded-2xl bg-amber-50/40 border border-amber-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-extrabold font-mono text-slate-900">PREMIUM</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-400 text-amber-950 text-[10px] font-bold">BENSIN</span>
+                            </div>
+                            <div>
+                                <label for="set-premium-nonsubsidi" class="block text-xs font-semibold text-slate-600 mb-1">Harga Non Subsidi (Rp/Liter)</label>
+                                <input type="number" id="set-premium-nonsubsidi" required min="0" step="1" oninput="updateSettingsSubsidyPreview()" class="w-full px-3.5 py-2 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="set-premium-jual" class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual Konsumen (Rp/Liter)</label>
+                                <input type="number" id="set-premium-jual" required min="1" step="1" oninput="updateSettingsSubsidyPreview()" class="w-full px-3.5 py-2 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div class="pt-1 flex justify-between items-center text-xs border-t border-amber-200/70">
+                                <span class="text-slate-500 font-medium">Subsidi Pemerintah / Liter:</span>
+                                <span id="preview-premium-subsidi" class="font-mono font-bold text-emerald-700">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Teks Footer Struk -->
+                    <div class="mt-5 pt-5 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="set-footer-template" class="block text-xs font-bold text-slate-700">Teks Footer / Catatan Bawah Struk</label>
+                            <button type="button" onclick="resetDefaultFooterTemplate()" class="text-[11px] font-semibold text-blue-600 hover:underline">Gunakan Teks Bawaan</button>
+                        </div>
+                        <textarea id="set-footer-template" rows="3" class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none leading-relaxed" placeholder="Masukkan catatan bagian bawah struk..."></textarea>
+                        <p class="text-[11px] text-slate-500 mt-1">Gunakan kode <code class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-bold text-slate-700">{SUBSIDI}</code> agar nominal subsidi terisi otomatis sesuai transaksi.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100">
+                        <button type="button" onclick="confirmResetAllSettings()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition">
+                            Reset Daftar SPBU & Harga Awal
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-md shadow-blue-700/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Simpan Pengaturan</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Modal Tambah SPBU Baru -->
+    <div id="add-spbu-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                        <i class="fa-solid fa-gas-pump"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Tambah Profil SPBU Baru</h3>
+                </div>
+                <button type="button" onclick="closeAddSpbuModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="add-spbu-form" onsubmit="submitNewSpbu(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode SPBU *</label>
+                        <input type="text" id="new-spbu-code" required placeholder="Contoh: 14206108" class="w-full px-3.5 py-2 text-sm font-mono font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama SPBU *</label>
+                        <input type="text" id="new-spbu-name" required placeholder="Contoh: SPBU TEBING TINGGI" class="w-full px-3.5 py-2 text-sm font-bold uppercase border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat SPBU *</label>
+                    <input type="text" id="new-spbu-address" required placeholder="Contoh: JL. JEND. SUDIRMAN NO. 45" class="w-full px-3.5 py-2 text-sm uppercase border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Default Pompa</label>
+                        <input type="text" id="new-spbu-pump" value="01" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Default Operator</label>
+                        <input type="text" id="new-spbu-operator" value="ANDI" class="w-full px-3 py-2 text-sm uppercase border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. Trans Awal</label>
+                        <input type="number" id="new-spbu-trans" value="100101" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeAddSpbuModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 transition">Simpan & Gunakan SPBU</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer Aplikasi -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>Sistem Cetak Nota & Struk Thermal SPBU Pertamina (BIO_SOLAR & PREMIUM)</p>
+            <p>Kompatibel dengan Printer Thermal 58mm & 80mm</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Aplikasi -->
+    <script>
+        // ==================== KONSTANTA & DATA DEFAULT MULTI-SPBU ====================
+        const STORAGE_KEYS = {
+            SETTINGS: 'spbu_pertamina_settings_v3',
+            HISTORY: 'spbu_pertamina_history_v3'
+        };
+
+        const DEFAULT_FOOTER_TEMPLATE = 'Anda mendapat subsidi dari Pemerintah sebesar Rp {SUBSIDI} (Perhitungan Subsidi Unaudited atau Estimasi). Gunakan BBM Subsidi secara bijak.';
+
+        const DEFAULT_SPBU_LIST = [
+            {
+                id: 'spbu-14202154',
+                spbuCode: '14202154',
+                spbuName: 'SPBU PEMATANG SIANTAR',
+                spbuAddress: 'JL. PEMATANG SIANTAR-T.TINGGI',
+                defaultPump: '10',
+                defaultOperator: 'IMAM',
+                defaultShift: '1',
+                nextTransNo: 178806
+            },
+            {
+                id: 'spbu-14206108',
+                spbuCode: '14206108',
+                spbuName: 'SPBU TEBING TINGGI',
+                spbuAddress: 'JL. JEND. SUDIRMAN TEBING TINGGI',
+                defaultPump: '04',
+                defaultOperator: 'RIZKY',
+                defaultShift: '1',
+                nextTransNo: 214510
+            },
+            {
+                id: 'spbu-14201112',
+                spbuCode: '14201112',
+                spbuName: 'SPBU SISINGAMANGARAJA MEDAN',
+                spbuAddress: 'JL. SISINGAMANGARAJA KM. 6.5 MEDAN',
+                defaultPump: '02',
+                defaultOperator: 'HENDRA',
+                defaultShift: '2',
+                nextTransNo: 309412
+            },
+            {
+                id: 'spbu-14209145',
+                spbuCode: '14209145',
+                spbuName: 'SPBU SEI RAMPAH SERGAI',
+                spbuAddress: 'JL. LINTAS SUMATERA SEI RAMPAH',
+                defaultPump: '06',
+                defaultOperator: 'FAJAR',
+                defaultShift: '1',
+                nextTransNo: 145820
+            },
+            {
+                id: 'spbu-14211129',
+                spbuCode: '14211129',
+                spbuName: 'SPBU PARAPAT DANAU TOBA',
+                spbuAddress: 'JL. SISINGAMANGARAJA PARAPAT',
+                defaultPump: '03',
+                defaultOperator: 'DONI',
+                defaultShift: '1',
+                nextTransNo: 118904
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            activeSpbuId: 'spbu-14202154',
+            spbuList: JSON.parse(JSON.stringify(DEFAULT_SPBU_LIST)),
+            solarNonSubsidi: 21892,
+            solarJual: 6800,
+            premiumNonSubsidi: 10000,
+            premiumJual: 10000,
+            footerTemplate: DEFAULT_FOOTER_TEMPLATE,
+            logoPngData: '',
+            logoGrayscale: true,
+            receiptFormat: {
+                paperWidth: '80mm',
+                fontSize: 13,
+                lineHeight: 1.35,
+                padX: 4,
+                padTop: 3,
+                logoHeight: 38,
+                headerAlign: 'center',
+                footerAlign: 'center',
+                dividerStyle: 'dots'
+            }
+        };
+
+        let appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        let tempLogoPngData = '';
+        let transactionHistory = [];
+        let currentFuel = 'BIO_SOLAR';
+        let inputMode = 'LITER';
+        let manualDateChanged = true;
+        let clockInterval = null;
+
+        function getActiveSpbu() {
+            if (!Array.isArray(appSettings.spbuList) || appSettings.spbuList.length === 0) {
+                appSettings.spbuList = JSON.parse(JSON.stringify(DEFAULT_SPBU_LIST));
+            }
+            let found = appSettings.spbuList.find(s => s.id === appSettings.activeSpbuId);
+            if (!found) {
+                found = appSettings.spbuList[0];
+                appSettings.activeSpbuId = found.id;
+            }
+            return found;
+        }
+
+        function formatCommaNumber(num) {
+            const n = Math.round(Number(num) || 0);
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function formatRupiahUI(num) {
+            return 'Rp ' + formatCommaNumber(num);
+        }
+
+        function formatVolumeReceipt(liters) {
+            return `${Number(liters || 0).toFixed(2)} liter`;
+        }
+
+        function getCurrentLocalISOString() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        function formatDateTimeReceipt(isoString) {
+            if (!isoString) return '';
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return isoString;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        // ==================== TOAST & MODAL KONFIRMASI ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-blue-600 text-white',
+                warning: 'bg-amber-500 text-slate-950',
+                error: 'bg-red-600 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2.5 transform transition-all duration-300 translate-x-4 opacity-0 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('confirm-cancel-btn').onclick = close;
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                close();
+                onConfirm();
+            };
+        }
+
+        // ==================== LOCALSTORAGE ====================
+        function loadFromStorage() {
+            try {
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (savedSettings) {
+                    const parsed = JSON.parse(savedSettings);
+                    appSettings = { ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), ...parsed };
+                    if (!Array.isArray(appSettings.spbuList) || appSettings.spbuList.length === 0) {
+                        appSettings.spbuList = JSON.parse(JSON.stringify(DEFAULT_SPBU_LIST));
+                    }
+                }
+            } catch (e) {
+                console.error('Gagal memuat pengaturan:', e);
+            }
+
+            try {
+                const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                if (savedHistory) {
+                    transactionHistory = JSON.parse(savedHistory) || [];
+                }
+            } catch (e) {
+                console.error('Gagal memuat riwayat:', e);
+            }
+        }
+
+        function saveHistoryToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(transactionHistory));
+                document.getElementById('badge-history-count').textContent = transactionHistory.length;
+            } catch (e) {
+                showToast('Gagal menyimpan riwayat ke localStorage', 'error');
+            }
+        }
+
+        // ==================== NAVIGASI TAB ====================
+        function switchTab(tabName) {
+            ['nota', 'riwayat', 'pengaturan'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'hover:text-slate-900');
+                }
+            });
+
+            if (tabName === 'riwayat') {
+                renderHistoryStats();
+                renderHistoryTable();
+            } else if (tabName === 'pengaturan') {
+                populateSettingsForm();
+            }
+        }
+
+        // ==================== LOGIKA BBM & KALKULASI SUBSIDI ====================
+        function getFuelPrices(fuelType) {
+            if (fuelType === 'BIO_SOLAR') {
+                const nonSubsidi = Number(appSettings.solarNonSubsidi) || 0;
+                const jual = Number(appSettings.solarJual) || 0;
+                const subsidi = Math.max(0, nonSubsidi - jual);
+                return { nonSubsidi, jual, subsidi };
+            } else {
+                const nonSubsidi = Number(appSettings.premiumNonSubsidi) || 0;
+                const jual = Number(appSettings.premiumJual) || 0;
+                const subsidi = Math.max(0, nonSubsidi - jual);
+                return { nonSubsidi, jual, subsidi };
+            }
+        }
+
+        function selectFuel(fuelType) {
+            currentFuel = fuelType;
+            const btnSolar = document.getElementById('btn-fuel-solar');
+            const btnPremium = document.getElementById('btn-fuel-premium');
+            const checkSolar = document.getElementById('check-solar');
+            const checkPremium = document.getElementById('check-premium');
+
+            if (fuelType === 'BIO_SOLAR') {
+                btnSolar.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white shadow-md transition-all text-left';
+                checkSolar.classList.remove('hidden');
+
+                btnPremium.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-amber-50/70 hover:bg-amber-100/70 text-slate-800 transition-all text-left';
+                checkPremium.classList.add('hidden');
+            } else {
+                btnPremium.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-amber-500 bg-amber-400 text-amber-950 shadow-md transition-all text-left';
+                checkPremium.classList.remove('hidden');
+
+                btnSolar.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-slate-100 hover:bg-slate-200/70 text-slate-800 transition-all text-left';
+                checkSolar.classList.add('hidden');
+            }
+
+            handleAmountChange(inputMode);
+        }
+
+        function setInputMode(mode) {
+            inputMode = mode;
+            const btnLiter = document.getElementById('mode-btn-liter');
+            const btnRupiah = document.getElementById('mode-btn-rupiah');
+            const groupLiter = document.getElementById('input-group-liter');
+            const groupRupiah = document.getElementById('input-group-rupiah');
+
+            if (mode === 'LITER') {
+                btnLiter.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                btnRupiah.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                groupLiter.classList.remove('hidden');
+                groupRupiah.classList.add('hidden');
+            } else {
+                btnRupiah.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                btnLiter.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                groupRupiah.classList.remove('hidden');
+                groupLiter.classList.add('hidden');
+            }
+
+            handleAmountChange(mode);
+        }
+
+        function quickLiter(val) {
+            document.getElementById('input-liter').value = val;
+            handleAmountChange('LITER');
+        }
+
+        function quickRupiah(val) {
+            document.getElementById('input-rupiah').value = val;
+            handleAmountChange('RUPIAH');
+        }
+
+        function setExactCash() {
+            const calc = getCalculatedValues();
+            document.getElementById('input-cash').value = calc.totalKonsumen;
+            updateReceiptPreview();
+        }
+
+        function getCalculatedValues() {
+            const prices = getFuelPrices(currentFuel);
+            let volume = 0;
+            let totalKonsumen = 0;
+
+            if (inputMode === 'LITER') {
+                volume = Math.max(0, Number(document.getElementById('input-liter').value) || 0);
+                totalKonsumen = Math.round(volume * prices.jual);
+            } else {
+                totalKonsumen = Math.max(0, Number(document.getElementById('input-rupiah').value) || 0);
+                volume = prices.jual > 0 ? Number((totalKonsumen / prices.jual).toFixed(2)) : 0;
+            }
+
+            // Perhitungan sesuai rincian struk Pertamina:
+            // Tanpa Subsidi = Volume * Harga Non Subsidi
+            // Dibayar Konsumen = Volume * Harga Jual
+            // Subsidi Pemerintah = Tanpa Subsidi - Dibayar Konsumen (agar penjumlahan selalu pas)
+            const totalNonSubsidi = Math.round(volume * prices.nonSubsidi);
+            const totalSubsidi = Math.max(0, totalNonSubsidi - totalKonsumen);
+
+            return {
+                fuelType: currentFuel,
+                priceNonSubsidi: prices.nonSubsidi,
+                priceSubsidi: prices.subsidi,
+                priceJual: prices.jual,
+                volume: Number(volume.toFixed(2)),
+                totalNonSubsidi,
+                totalSubsidi,
+                totalKonsumen
+            };
+        }
+
+        function handleAmountChange(mode) {
+            const calc = getCalculatedValues();
+            if (mode === 'LITER') {
+                document.getElementById('input-rupiah').value = calc.totalKonsumen;
+            } else {
+                document.getElementById('input-liter').value = calc.volume.toFixed(2);
+            }
+
+            document.getElementById('calc-tanpa-subsidi').textContent = formatCommaNumber(calc.totalNonSubsidi);
+            document.getElementById('calc-subsidi-pemerintah').textContent = formatCommaNumber(calc.totalSubsidi);
+            document.getElementById('calc-dibayar-konsumen').textContent = formatCommaNumber(calc.totalKonsumen);
+
+            updateReceiptPreview();
+        }
+
+        function syncCurrentDateTime() {
+            manualDateChanged = false;
+            document.getElementById('input-datetime').value = getCurrentLocalISOString();
+            updateReceiptPreview();
+        }
+
+        function incrementTransNumber() {
+            const activeSpbu = getActiveSpbu();
+            const currentVal = Number(document.getElementById('input-trans-no').value) || Number(activeSpbu.nextTransNo) || 178806;
+            const nextVal = currentVal + 1;
+            document.getElementById('input-trans-no').value = nextVal;
+            activeSpbu.nextTransNo = nextVal;
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+            updateReceiptPreview();
+        }
+
+        function startLiveClock() {
+            if (clockInterval) clearInterval(clockInterval);
+            clockInterval = setInterval(() => {
+                if (!manualDateChanged) {
+                    const nowStr = getCurrentLocalISOString();
+                    document.getElementById('input-datetime').value = nowStr;
+                    updateReceiptPreview();
+                }
+            }, 1000);
+        }
+
+        // ==================== LIVE PREVIEW STRUK ====================
+        function renderReceiptLogo() {
+            const container = document.getElementById('rec-logo-container');
+            const img = document.getElementById('rec-logo-img');
+            const placeholder = document.getElementById('rec-logo-placeholder');
+
+            if (appSettings.logoPngData && appSettings.logoPngData.startsWith('data:image/png')) {
+                container.classList.remove('hidden');
+                container.classList.add('flex');
+                placeholder.classList.add('hidden');
+                img.src = appSettings.logoPngData;
+                if (appSettings.logoGrayscale !== false) {
+                    img.classList.add('receipt-logo-grayscale');
+                } else {
+                    img.classList.remove('receipt-logo-grayscale');
+                }
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('flex');
+                placeholder.classList.remove('hidden');
+                img.src = '';
+            }
+        }
+
+        function handleReceiptLogoError() {
+            document.getElementById('rec-logo-container').classList.add('hidden');
+            document.getElementById('rec-logo-container').classList.remove('flex');
+            document.getElementById('rec-logo-placeholder').classList.remove('hidden');
+        }
+
+        function updateReceiptPreview() {
+            const calc = getCalculatedValues();
+            const activeSpbu = getActiveSpbu();
+
+            // Header SPBU
+            document.getElementById('rec-spbu-code').textContent = activeSpbu.spbuCode;
+            document.getElementById('rec-spbu-name').textContent = activeSpbu.spbuName;
+            document.getElementById('rec-spbu-address').textContent = activeSpbu.spbuAddress;
+
+            // Info Transaksi
+            document.getElementById('rec-shift').textContent = document.getElementById('input-shift').value.trim() || '1';
+            document.getElementById('rec-trans-no').textContent = document.getElementById('input-trans-no').value.trim() || '-';
+            const dtIso = document.getElementById('input-datetime').value;
+            document.getElementById('rec-datetime').textContent = formatDateTimeReceipt(dtIso);
+
+            // Detail Pompa & BBM
+            document.getElementById('rec-pump').textContent = document.getElementById('input-pump').value.trim() || '-';
+            document.getElementById('rec-operator').textContent = document.getElementById('input-operator').value.trim() || '-';
+            document.getElementById('rec-fuel-name').textContent = calc.fuelType;
+            document.getElementById('rec-volume').textContent = formatVolumeReceipt(calc.volume);
+
+            // Informasi Harga BBM (Rp/Liter)
+            document.getElementById('rec-price-nonsubsidi').textContent = formatCommaNumber(calc.priceNonSubsidi);
+            document.getElementById('rec-price-subsidi').textContent = formatCommaNumber(calc.priceSubsidi);
+            document.getElementById('rec-price-jual').textContent = formatCommaNumber(calc.priceJual);
+
+            // Total Penjualan (Rp)
+            document.getElementById('rec-total-nonsubsidi').textContent = formatCommaNumber(calc.totalNonSubsidi);
+            document.getElementById('rec-total-subsidi').textContent = formatCommaNumber(calc.totalSubsidi);
+            document.getElementById('rec-total-konsumen').textContent = formatCommaNumber(calc.totalKonsumen);
+
+            // CASH & CHANGE (Persis seperti foto referensi)
+            const cashRaw = document.getElementById('input-cash').value;
+            const cashVal = cashRaw !== '' ? Math.max(0, Number(cashRaw)) : calc.totalKonsumen;
+            const changeVal = cashVal - calc.totalKonsumen;
+
+            const cashFormatted = formatCommaNumber(cashVal);
+            let changeFormatted = '0';
+            if (changeVal > 0) {
+                changeFormatted = `-${formatCommaNumber(changeVal)}`;
+            } else if (changeVal < 0) {
+                changeFormatted = `-${formatCommaNumber(Math.abs(changeVal))}`;
+            }
+
+            document.getElementById('rec-cash').textContent = cashFormatted;
+            document.getElementById('rec-change').textContent = changeFormatted;
+
+            // No. Plat
+            const plateVal = document.getElementById('input-plate').value.trim().toUpperCase();
+            const plateRow = document.getElementById('rec-plate-row');
+            if (plateVal) {
+                document.getElementById('rec-plate').textContent = plateVal;
+                plateRow.classList.remove('hidden');
+            } else {
+                plateRow.classList.add('hidden');
+            }
+
+            // Footer Teks Subsidi Pemerintah
+            const template = appSettings.footerTemplate || DEFAULT_FOOTER_TEMPLATE;
+            const footerText = template.replace(/\{SUBSIDI\}/g, formatCommaNumber(calc.totalSubsidi));
+            document.getElementById('rec-footer-text').textContent = footerText;
+        }
+
+        function setPaperWidth(size) {
+            const receipt = document.getElementById('printable-receipt-area');
+            const btn58 = document.getElementById('paper-58-btn');
+            const btn80 = document.getElementById('paper-80-btn');
+
+            if (!appSettings.receiptFormat) {
+                appSettings.receiptFormat = { ...DEFAULT_SETTINGS.receiptFormat };
+            }
+            appSettings.receiptFormat.paperWidth = size;
+
+            if (size === '58mm') {
+                receipt.classList.remove('max-w-[335px]');
+                receipt.classList.add('max-w-[255px]');
+                document.documentElement.style.setProperty('--print-width', '58mm');
+                btn58.className = 'px-2 py-0.5 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition';
+                btn80.className = 'px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                receipt.classList.remove('max-w-[255px]');
+                receipt.classList.add('max-w-[335px]');
+                document.documentElement.style.setProperty('--print-width', '80mm');
+                btn80.className = 'px-2 py-0.5 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition';
+                btn58.className = 'px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+        }
+
+        function toggleReceiptFormatPanel() {
+            const panel = document.getElementById('receipt-format-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        function applyReceiptFormatToDOM() {
+            const fmt = { ...DEFAULT_SETTINGS.receiptFormat, ...(appSettings.receiptFormat || {}) };
+
+            // Sinkronkan kontrol UI
+            document.getElementById('ctrl-font-size').value = fmt.fontSize;
+            document.getElementById('ctrl-line-height').value = fmt.lineHeight;
+            document.getElementById('ctrl-pad-x').value = fmt.padX;
+            document.getElementById('ctrl-pad-top').value = fmt.padTop;
+            document.getElementById('ctrl-logo-height').value = fmt.logoHeight;
+            document.getElementById('ctrl-header-align').value = fmt.headerAlign;
+            document.getElementById('ctrl-footer-align').value = fmt.footerAlign;
+            document.getElementById('ctrl-divider-style').value = fmt.dividerStyle;
+
+            // Label indikator angka
+            document.getElementById('lbl-font-size').textContent = `${fmt.fontSize}px`;
+            document.getElementById('lbl-line-height').textContent = Number(fmt.lineHeight).toFixed(2);
+            document.getElementById('lbl-pad-x').textContent = `${fmt.padX}mm`;
+            document.getElementById('lbl-pad-top').textContent = `${fmt.padTop}mm`;
+            document.getElementById('lbl-logo-height').textContent = `${fmt.logoHeight}px`;
+
+            // Terapkan CSS Variables ke layar & mode print
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--receipt-font-size', `${fmt.fontSize}px`);
+            rootStyle.setProperty('--print-font-size', `${Math.max(8, fmt.fontSize - 1.5)}px`);
+            rootStyle.setProperty('--receipt-line-height', fmt.lineHeight);
+            rootStyle.setProperty('--receipt-pad-x', `${Math.max(6, fmt.padX * 4.5)}px`);
+            rootStyle.setProperty('--receipt-pad-top', `${Math.max(8, fmt.padTop * 5)}px`);
+            rootStyle.setProperty('--print-pad-x', `${fmt.padX}mm`);
+            rootStyle.setProperty('--print-pad-top', `${fmt.padTop}mm`);
+            rootStyle.setProperty('--logo-height', `${fmt.logoHeight}px`);
+
+            // Posisi Header & Logo
+            const headerBlock = document.getElementById('rec-header-block');
+            const logoContainer = document.getElementById('rec-logo-container');
+            if (fmt.headerAlign === 'left') {
+                headerBlock.classList.remove('text-center');
+                headerBlock.classList.add('text-left');
+                logoContainer.classList.remove('justify-center');
+                logoContainer.classList.add('justify-start');
+            } else {
+                headerBlock.classList.remove('text-left');
+                headerBlock.classList.add('text-center');
+                logoContainer.classList.remove('justify-start');
+                logoContainer.classList.add('justify-center');
+            }
+
+            // Posisi Footer
+            const footerBlock = document.getElementById('rec-footer-block');
+            footerBlock.classList.remove('text-center', 'text-left', 'text-justify');
+            footerBlock.classList.add(`text-${fmt.footerAlign}`);
+
+            // Garis pemisah titik-titik atau polos
+            document.querySelectorAll('.receipt-dots').forEach(el => {
+                if (fmt.dividerStyle === 'none') {
+                    el.classList.add('hidden');
+                } else {
+                    el.classList.remove('hidden');
+                }
+            });
+        }
+
+        function updateReceiptFormatStyle() {
+            appSettings.receiptFormat = {
+                paperWidth: (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm',
+                fontSize: Number(document.getElementById('ctrl-font-size').value) || 13,
+                lineHeight: Number(document.getElementById('ctrl-line-height').value) || 1.35,
+                padX: Number(document.getElementById('ctrl-pad-x').value) || 0,
+                padTop: Number(document.getElementById('ctrl-pad-top').value) || 0,
+                logoHeight: Number(document.getElementById('ctrl-logo-height').value) || 38,
+                headerAlign: document.getElementById('ctrl-header-align').value || 'center',
+                footerAlign: document.getElementById('ctrl-footer-align').value || 'center',
+                dividerStyle: document.getElementById('ctrl-divider-style').value || 'dots'
+            };
+            applyReceiptFormatToDOM();
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+        }
+
+        function resetReceiptFormatStyle() {
+            appSettings.receiptFormat = { ...DEFAULT_SETTINGS.receiptFormat };
+            setPaperWidth('80mm');
+            applyReceiptFormatToDOM();
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+            showToast('Format & ukuran font struk dikembalikan ke bawaan', 'info');
+        }
+
+        // ==================== SIMPAN & CETAK STRUK ====================
+        function buildTransactionRecord() {
+            const calc = getCalculatedValues();
+            const activeSpbu = getActiveSpbu();
+            if (calc.volume <= 0 || calc.totalKonsumen <= 0) {
+                showToast('Masukkan volume liter atau nominal rupiah terlebih dahulu!', 'warning');
+                return null;
+            }
+
+            const cashRaw = document.getElementById('input-cash').value;
+            const cashVal = cashRaw !== '' ? Math.max(0, Number(cashRaw)) : calc.totalKonsumen;
+
+            return {
+                id: Date.now().toString(),
+                spbuId: activeSpbu.id,
+                spbuCode: activeSpbu.spbuCode,
+                spbuName: activeSpbu.spbuName,
+                spbuAddress: activeSpbu.spbuAddress,
+                transNo: document.getElementById('input-trans-no').value.trim() || '178806',
+                shift: document.getElementById('input-shift').value.trim() || '1',
+                datetimeIso: document.getElementById('input-datetime').value,
+                datetimeDisplay: document.getElementById('rec-datetime').textContent,
+                pump: document.getElementById('input-pump').value.trim() || '10',
+                operator: document.getElementById('input-operator').value.trim() || 'IMAM',
+                plate: document.getElementById('input-plate').value.trim().toUpperCase(),
+                fuelType: calc.fuelType,
+                volume: calc.volume,
+                priceNonSubsidi: calc.priceNonSubsidi,
+                priceSubsidi: calc.priceSubsidi,
+                priceJual: calc.priceJual,
+                totalNonSubsidi: calc.totalNonSubsidi,
+                totalSubsidi: calc.totalSubsidi,
+                totalKonsumen: calc.totalKonsumen,
+                cash: cashVal
+            };
+        }
+
+        function saveCurrentTransaction(silent = false) {
+            const record = buildTransactionRecord();
+            if (!record) return null;
+
+            const existingIdx = transactionHistory.findIndex(item => item.transNo === record.transNo && item.spbuCode === record.spbuCode);
+            if (existingIdx !== -1) {
+                transactionHistory[existingIdx] = record;
+            } else {
+                transactionHistory.unshift(record);
+            }
+
+            saveHistoryToStorage();
+            if (!silent) {
+                showToast(`Nota No. ${record.transNo} (${record.spbuName}) tersimpan!`, 'success');
+            }
+            return record;
+        }
+
+        function saveAndPrintReceipt() {
+            const saved = saveCurrentTransaction(true);
+            if (!saved) return;
+            updateReceiptPreview();
+            setTimeout(() => {
+                window.print();
+            }, 120);
+        }
+
+        function saveAndNextTransaction() {
+            const saved = saveCurrentTransaction(false);
+            if (!saved) return;
+
+            incrementTransNumber();
+            syncCurrentDateTime();
+            document.getElementById('input-plate').value = '';
+            document.getElementById('input-cash').value = '';
+            updateReceiptPreview();
+        }
+
+        function resetToSampleReceipt() {
+            const activeSpbu = getActiveSpbu();
+            selectFuel('BIO_SOLAR');
+            setInputMode('LITER');
+            document.getElementById('input-liter').value = '34.56';
+            document.getElementById('input-pump').value = activeSpbu.defaultPump || '10';
+            document.getElementById('input-operator').value = activeSpbu.defaultOperator || 'IMAM';
+            document.getElementById('input-shift').value = activeSpbu.defaultShift || '1';
+            document.getElementById('input-trans-no').value = activeSpbu.nextTransNo || '178806';
+            document.getElementById('input-plate').value = 'BK9154TQ';
+            document.getElementById('input-cash').value = '272000';
+            manualDateChanged = true;
+            document.getElementById('input-datetime').value = '2026-11-30T10:06:38';
+            handleAmountChange('LITER');
+            showToast(`Contoh nota (${activeSpbu.spbuName}) dimuat`, 'info');
+        }
+
+        // ==================== RIWAYAT TRANSAKSI ====================
+        function renderHistoryStats() {
+            let totalCount = transactionHistory.length;
+            let totalRevenue = 0;
+            let totalSubsidi = 0;
+            let solarLiter = 0;
+            let premiumLiter = 0;
+
+            transactionHistory.forEach(item => {
+                totalRevenue += Number(item.totalKonsumen) || 0;
+                totalSubsidi += Number(item.totalSubsidi) || 0;
+                if (item.fuelType === 'BIO_SOLAR') {
+                    solarLiter += Number(item.volume) || 0;
+                } else {
+                    premiumLiter += Number(item.volume) || 0;
+                }
+            });
+
+            document.getElementById('stat-total-count').textContent = totalCount;
+            document.getElementById('stat-total-revenue').textContent = formatRupiahUI(totalRevenue);
+            document.getElementById('stat-total-liter').textContent = `${(solarLiter + premiumLiter).toFixed(2)} L`;
+            document.getElementById('stat-liter-breakdown').textContent = `Solar: ${solarLiter.toFixed(2)} L | Premium: ${premiumLiter.toFixed(2)} L`;
+            document.getElementById('stat-total-subsidi').textContent = formatRupiahUI(totalSubsidi);
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            const emptyState = document.getElementById('history-empty-state');
+            const keyword = document.getElementById('history-search').value.toLowerCase().trim();
+            const filterFuel = document.getElementById('history-filter-fuel').value;
+
+            const filtered = transactionHistory.filter(item => {
+                const matchFuel = filterFuel === 'ALL' || item.fuelType === filterFuel;
+                const matchKeyword = !keyword ||
+                    (item.transNo && item.transNo.toLowerCase().includes(keyword)) ||
+                    (item.spbuName && item.spbuName.toLowerCase().includes(keyword)) ||
+                    (item.spbuCode && item.spbuCode.toLowerCase().includes(keyword)) ||
+                    (item.plate && item.plate.toLowerCase().includes(keyword)) ||
+                    (item.operator && item.operator.toLowerCase().includes(keyword)) ||
+                    (item.fuelType && item.fuelType.toLowerCase().includes(keyword));
+                return matchFuel && matchKeyword;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(item => {
+                const badgeClass = item.fuelType === 'BIO_SOLAR'
+                    ? 'bg-slate-800 text-white'
+                    : 'bg-amber-400 text-amber-950';
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="font-mono font-bold text-xs text-slate-900">No. ${item.transNo} <span class="text-slate-400 font-normal">(Shift ${item.shift})</span></div>
+                            <div class="text-[11px] font-semibold text-blue-700 mt-0.5">${item.spbuCode || ''} - ${item.spbuName || ''}</div>
+                            <div class="text-[11px] text-slate-500">${item.datetimeDisplay}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-extrabold font-mono ${badgeClass}">${item.fuelType}</span>
+                            <div class="text-[11px] text-slate-500 font-mono mt-0.5">Rp ${formatCommaNumber(item.priceJual)}/L</div>
+                        </td>
+                        <td class="py-3.5 px-4 font-mono font-bold text-slate-800 text-xs">
+                            ${Number(item.volume).toFixed(2)} liter
+                        </td>
+                        <td class="py-3.5 px-4 font-mono font-extrabold text-blue-700 text-xs">
+                            Rp ${formatCommaNumber(item.totalKonsumen)}
+                        </td>
+                        <td class="py-3.5 px-4 font-mono font-semibold text-emerald-700 text-xs">
+                            Rp ${formatCommaNumber(item.totalSubsidi)}
+                        </td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <div class="font-medium text-slate-700">Pompa ${item.pump} • ${item.operator}</div>
+                            ${item.plate ? `<span class="inline-block mt-0.5 px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800">${item.plate}</span>` : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" onclick="reprintHistoryItem('${item.id}')" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-700 text-blue-700 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Muat / Cetak Ulang</span>
+                                </button>
+                                <button type="button" onclick="confirmDeleteHistoryItem('${item.id}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function reprintHistoryItem(id) {
+            const item = transactionHistory.find(t => t.id === id);
+            if (!item) return;
+
+            if (item.spbuId && appSettings.spbuList.some(s => s.id === item.spbuId)) {
+                appSettings.activeSpbuId = item.spbuId;
+                applySettingsToUI();
+            }
+
+            selectFuel(item.fuelType);
+            setInputMode('LITER');
+            document.getElementById('input-liter').value = Number(item.volume).toFixed(2);
+            document.getElementById('input-pump').value = item.pump;
+            document.getElementById('input-operator').value = item.operator;
+            document.getElementById('input-shift').value = item.shift;
+            document.getElementById('input-trans-no').value = item.transNo;
+            document.getElementById('input-plate').value = item.plate || '';
+            document.getElementById('input-cash').value = item.cash;
+
+            manualDateChanged = true;
+            if (item.datetimeIso) {
+                document.getElementById('input-datetime').value = item.datetimeIso;
+            }
+
+            handleAmountChange('LITER');
+            switchTab('nota');
+            showToast(`Nota No. ${item.transNo} dimuat ke pratinjau`, 'info');
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+
+        function confirmDeleteHistoryItem(id) {
+            showConfirmModal(
+                'Hapus Riwayat Transaksi',
+                'Apakah Anda yakin ingin menghapus transaksi ini dari riwayat?',
+                () => {
+                    transactionHistory = transactionHistory.filter(t => t.id !== id);
+                    saveHistoryToStorage();
+                    renderHistoryStats();
+                    renderHistoryTable();
+                    showToast('Riwayat transaksi dihapus', 'success');
+                }
+            );
+        }
+
+        function confirmClearAllHistory() {
+            if (transactionHistory.length === 0) {
+                showToast('Riwayat transaksi sudah kosong', 'info');
+                return;
+            }
+            showConfirmModal(
+                'Hapus Semua Riwayat',
+                'Semua data riwayat transaksi akan dihapus permanen. Lanjutkan?',
+                () => {
+                    transactionHistory = [];
+                    saveHistoryToStorage();
+                    renderHistoryStats();
+                    renderHistoryTable();
+                    showToast('Semua riwayat transaksi berhasil dihapus', 'success');
+                }
+            );
+        }
+
+        // ==================== MANAJEMEN MULTI-SPBU ====================
+        function renderSpbuSelectorAndCards() {
+            const activeSpbu = getActiveSpbu();
+            const selectEl = document.getElementById('active-spbu-select');
+            if (selectEl) {
+                selectEl.innerHTML = appSettings.spbuList.map(spbu => {
+                    const selected = spbu.id === activeSpbu.id ? 'selected' : '';
+                    return `<option value="${spbu.id}" ${selected}>${spbu.spbuCode} — ${spbu.spbuName}</option>`;
+                }).join('');
+            }
+
+            const subinfoEl = document.getElementById('active-spbu-subinfo');
+            if (subinfoEl) {
+                subinfoEl.textContent = `${activeSpbu.spbuAddress} • Pompa ${activeSpbu.defaultPump} • Op: ${activeSpbu.defaultOperator}`;
+            }
+
+            const gridEl = document.getElementById('spbu-cards-grid');
+            if (gridEl) {
+                gridEl.innerHTML = appSettings.spbuList.map(spbu => {
+                    const isActive = spbu.id === activeSpbu.id;
+                    const borderClass = isActive
+                        ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/20'
+                        : 'border-slate-200 bg-slate-50/70 hover:bg-white';
+
+                    return `
+                        <div class="p-4 rounded-2xl border ${borderClass} transition flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-slate-800 text-white">${spbu.spbuCode}</span>
+                                    ${isActive
+                                        ? '<span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Aktif</span>'
+                                        : `<button type="button" onclick="switchActiveSpbu('${spbu.id}')" class="text-xs font-bold text-blue-700 hover:underline">Pilih SPBU Ini</button>`
+                                    }
+                                </div>
+                                <h3 class="text-sm font-extrabold text-slate-900 uppercase mt-1">${spbu.spbuName}</h3>
+                                <p class="text-xs text-slate-600 uppercase mt-0.5">${spbu.spbuAddress}</p>
+                                <p class="text-[11px] text-slate-500 font-mono mt-1.5">Pompa: ${spbu.defaultPump} | Op: ${spbu.defaultOperator} | No.Trans: ${spbu.nextTransNo}</p>
+                            </div>
+                            <div class="flex items-center justify-end pt-2.5 border-t border-slate-200/80">
+                                ${appSettings.spbuList.length > 1 ? `
+                                    <button type="button" onclick="confirmDeleteSpbu('${spbu.id}')" class="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span>Hapus</span>
+                                    </button>
+                                ` : '<span class="text-[11px] text-slate-400">SPBU Utama</span>'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function switchActiveSpbu(spbuId) {
+            const target = appSettings.spbuList.find(s => s.id === spbuId);
+            if (!target) return;
+
+            appSettings.activeSpbuId = target.id;
+            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+
+            // Terapkan default pompa, operator, shift & no trans SPBU terpilih ke form nota
+            document.getElementById('input-pump').value = target.defaultPump || '01';
+            document.getElementById('input-operator').value = target.defaultOperator || 'OPERATOR';
+            document.getElementById('input-shift').value = target.defaultShift || '1';
+            document.getElementById('input-trans-no').value = target.nextTransNo || '100001';
+
+            applySettingsToUI();
+            if (!document.getElementById('view-pengaturan').classList.contains('hidden')) {
+                populateSettingsForm();
+            }
+            showToast(`SPBU aktif diganti ke ${target.spbuCode} - ${target.spbuName}`, 'info');
+        }
+
+        function openAddSpbuModal() {
+            document.getElementById('add-spbu-form').reset();
+            const modal = document.getElementById('add-spbu-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddSpbuModal() {
+            const modal = document.getElementById('add-spbu-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitNewSpbu(event) {
+            event.preventDefault();
+            const code = document.getElementById('new-spbu-code').value.trim();
+            const name = document.getElementById('new-spbu-name').value.trim().toUpperCase();
+            const address = document.getElementById('new-spbu-address').value.trim().toUpperCase();
+            const pump = document.getElementById('new-spbu-pump').value.trim() || '01';
+            const operator = document.getElementById('new-spbu-operator').value.trim().toUpperCase() || 'OPERATOR';
+            const nextTrans = Number(document.getElementById('new-spbu-trans').value) || 100101;
+
+            if (!code || !name || !address) return;
+
+            const newSpbu = {
+                id: 'spbu-' + Date.now(),
+                spbuCode: code,
+                spbuName: name,
+                spbuAddress: address,
+                defaultPump: pump,
+                defaultOperator: operator,
+                defaultShift: '1',
+                nextTransNo: nextTrans
+            };
+
+            appSettings.spbuList.push(newSpbu);
+            closeAddSpbuModal();
+            switchActiveSpbu(newSpbu.id);
+            showToast(`SPBU baru "${name}" berhasil ditambahkan!`, 'success');
+        }
+
+        function confirmDeleteSpbu(spbuId) {
+            if (appSettings.spbuList.length <= 1) {
+                showToast('Minimal harus tersisa 1 profil SPBU', 'warning');
+                return;
+            }
+            const target = appSettings.spbuList.find(s => s.id === spbuId);
+            if (!target) return;
+
+            showConfirmModal(
+                'Hapus Profil SPBU',
+                `Hapus "${target.spbuCode} - ${target.spbuName}" dari daftar SPBU?`,
+                () => {
+                    appSettings.spbuList = appSettings.spbuList.filter(s => s.id !== spbuId);
+                    if (appSettings.activeSpbuId === spbuId) {
+                        appSettings.activeSpbuId = appSettings.spbuList[0].id;
+                    }
+                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                    applySettingsToUI();
+                    populateSettingsForm();
+                    showToast('Profil SPBU berhasil dihapus', 'success');
+                }
+            );
+        }
+
+        // ==================== PENGATURAN SPBU, LOGO PNG & HARGA ====================
+        function handleLogoFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png')) {
+                showToast('File harus berformat PNG (.png)!', 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            if (file.size > 1024 * 1024) {
+                showToast('Ukuran gambar PNG maksimal 1 MB', 'warning');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempLogoPngData = e.target.result;
+                updateSettingsLogoUI();
+                showToast('Logo PNG berhasil dimuat! Klik Simpan Pengaturan.', 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeCustomLogo() {
+            tempLogoPngData = '';
+            document.getElementById('set-logo-file').value = '';
+            updateSettingsLogoUI();
+            showToast('Logo dihapus dari pratinjau. Klik Simpan Pengaturan.', 'info');
+        }
+
+        function togglePreviewGrayscale(isGrayscale) {
+            const preview = document.getElementById('settings-logo-preview');
+            if (isGrayscale) {
+                preview.classList.add('receipt-logo-grayscale');
+            } else {
+                preview.classList.remove('receipt-logo-grayscale');
+            }
+        }
+
+        function updateSettingsLogoUI() {
+            const preview = document.getElementById('settings-logo-preview');
+            const removeBtn = document.getElementById('btn-remove-logo');
+            if (tempLogoPngData) {
+                preview.src = tempLogoPngData;
+                removeBtn.classList.remove('hidden');
+            } else {
+                preview.src = 'https://placehold.co/180x60/f8fafc/64748b?text=Belum+Ada+PNG';
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function updateSettingsSubsidyPreview() {
+            const solarNon = Number(document.getElementById('set-solar-nonsubsidi').value) || 0;
+            const solarJual = Number(document.getElementById('set-solar-jual').value) || 0;
+            const solarSub = Math.max(0, solarNon - solarJual);
+            document.getElementById('preview-solar-subsidi').textContent = `Rp ${formatCommaNumber(solarSub)}`;
+
+            const premNon = Number(document.getElementById('set-premium-nonsubsidi').value) || 0;
+            const premJual = Number(document.getElementById('set-premium-jual').value) || 0;
+            const premSub = Math.max(0, premNon - premJual);
+            document.getElementById('preview-premium-subsidi').textContent = `Rp ${formatCommaNumber(premSub)}`;
+        }
+
+        function populateSettingsForm() {
+            renderSpbuSelectorAndCards();
+
+            document.getElementById('set-solar-nonsubsidi').value = appSettings.solarNonSubsidi;
+            document.getElementById('set-solar-jual').value = appSettings.solarJual;
+            document.getElementById('set-premium-nonsubsidi').value = appSettings.premiumNonSubsidi;
+            document.getElementById('set-premium-jual').value = appSettings.premiumJual;
+            document.getElementById('set-footer-template').value = appSettings.footerTemplate || DEFAULT_FOOTER_TEMPLATE;
+
+            const isGray = appSettings.logoGrayscale !== false;
+            document.getElementById('set-logo-grayscale').checked = isGray;
+            togglePreviewGrayscale(isGray);
+
+            tempLogoPngData = appSettings.logoPngData || '';
+            document.getElementById('set-logo-file').value = '';
+            updateSettingsLogoUI();
+            updateSettingsSubsidyPreview();
+        }
+
+        function resetDefaultFooterTemplate() {
+            document.getElementById('set-footer-template').value = DEFAULT_FOOTER_TEMPLATE;
+            showToast('Teks footer dikembalikan ke standar SPBU', 'info');
+        }
+
+        function applySettingsToUI() {
+            const activeSpbu = getActiveSpbu();
+            document.getElementById('header-spbu-code').textContent = activeSpbu.spbuCode;
+            document.getElementById('header-spbu-name').textContent = activeSpbu.spbuName;
+
+            document.getElementById('card-price-solar').textContent = `Harga Jual: Rp ${formatCommaNumber(appSettings.solarJual)}/L`;
+            document.getElementById('card-price-premium').textContent = `Harga Jual: Rp ${formatCommaNumber(appSettings.premiumJual)}/L`;
+
+            renderSpbuSelectorAndCards();
+            renderReceiptLogo();
+            handleAmountChange(inputMode);
+        }
+
+        function saveSettings(event) {
+            event.preventDefault();
+
+            appSettings.solarNonSubsidi = Math.max(0, Number(document.getElementById('set-solar-nonsubsidi').value) || 0);
+            appSettings.solarJual = Math.max(1, Number(document.getElementById('set-solar-jual').value) || DEFAULT_SETTINGS.solarJual);
+            appSettings.premiumNonSubsidi = Math.max(0, Number(document.getElementById('set-premium-nonsubsidi').value) || 0);
+            appSettings.premiumJual = Math.max(1, Number(document.getElementById('set-premium-jual').value) || DEFAULT_SETTINGS.premiumJual);
+            appSettings.footerTemplate = document.getElementById('set-footer-template').value.trim() || DEFAULT_FOOTER_TEMPLATE;
+            appSettings.logoPngData = tempLogoPngData;
+            appSettings.logoGrayscale = document.getElementById('set-logo-grayscale').checked;
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                applySettingsToUI();
+                showToast('Pengaturan Logo PNG, Harga BBM & Footer tersimpan!', 'success');
+                switchTab('nota');
+            } catch (e) {
+                showToast('Gagal menyimpan (ukuran file PNG terlalu besar untuk localStorage)', 'error');
+            }
+        }
+
+        function confirmResetAllSettings() {
+            showConfirmModal(
+                'Reset Daftar SPBU & Pengaturan',
+                'Kembalikan semua daftar SPBU dan harga BBM ke pengaturan awal?',
+                () => {
+                    appSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                    const activeSpbu = getActiveSpbu();
+                    document.getElementById('input-pump').value = activeSpbu.defaultPump;
+                    document.getElementById('input-operator').value = activeSpbu.defaultOperator;
+                    document.getElementById('input-shift').value = activeSpbu.defaultShift;
+                    document.getElementById('input-trans-no').value = activeSpbu.nextTransNo;
+                    populateSettingsForm();
+                    applySettingsToUI();
+                    showToast('Daftar SPBU & pengaturan dikembalikan ke awal', 'info');
+                }
+            );
+        }
+
+        // ==================== INISIALISASI ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            document.getElementById('badge-history-count').textContent = transactionHistory.length;
+
+            const activeSpbu = getActiveSpbu();
+            document.getElementById('input-pump').value = activeSpbu.defaultPump || '10';
+            document.getElementById('input-operator').value = activeSpbu.defaultOperator || 'IMAM';
+            document.getElementById('input-shift').value = activeSpbu.defaultShift || '1';
+            document.getElementById('input-trans-no').value = activeSpbu.nextTransNo || '178806';
+
+            applySettingsToUI();
+            setPaperWidth((appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm');
+            applyReceiptFormatToDOM();
+            selectFuel('BIO_SOLAR');
+            setInputMode('LITER');
+            startLiveClock();
+        });
+    </script>
+</body>
+</html>
