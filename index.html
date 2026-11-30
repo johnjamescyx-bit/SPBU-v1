@@ -91,6 +91,17 @@
             line-height: inherit;
         }
 
+        /* Lebar kolom label adaptif agar tidak terpotong saat ukuran font diperbesar */
+        .rec-label-detail {
+            width: clamp(92px, 38%, 135px);
+        }
+        .rec-label-price {
+            width: clamp(104px, 42%, 152px);
+        }
+        .rec-label-plate {
+            width: clamp(68px, 28%, 105px);
+        }
+
         /* Garis pemisah tipis putus-putus samar seperti cetakan SPBU */
         .receipt-divider {
             border-bottom: 1px dashed rgba(60, 60, 60, 0.35);
@@ -115,16 +126,20 @@
             content: "................................................................................";
         }
 
-        /* Pengaturan Cetak Printer Thermal (58mm / 80mm) */
+        /* Pengaturan Cetak Printer Thermal (58mm / 80mm) - Disamakan dengan Pratinjau */
         @media print {
             @page {
                 margin: 0;
                 size: auto;
             }
+            html,
             body {
                 background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
             }
             body * {
                 visibility: hidden;
@@ -132,35 +147,43 @@
             #printable-receipt-area,
             #printable-receipt-area * {
                 visibility: visible;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             #printable-receipt-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                max-width: var(--print-width, 80mm);
-                margin: 0 auto;
+                position: relative !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: var(--print-width, 80mm) !important;
+                max-width: var(--print-width, 80mm) !important;
+                margin: 0 auto !important;
                 padding-top: var(--print-pad-top, 3mm) !important;
-                padding-bottom: var(--print-pad-bottom, 4mm) !important;
+                padding-bottom: var(--print-pad-bottom, 5mm) !important;
                 padding-left: var(--print-pad-left, 4mm) !important;
                 padding-right: var(--print-pad-right, 4mm) !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 box-shadow: none !important;
                 border: none !important;
-                font-size: var(--print-font-size, 11.5px) !important;
-                line-height: var(--receipt-line-height, 1.32) !important;
+                font-family: 'Inconsolata', 'Courier New', monospace !important;
+                font-size: var(--receipt-font-size, 13px) !important;
+                line-height: var(--receipt-line-height, 1.35) !important;
             }
             #printable-receipt-area span,
             #printable-receipt-area div,
             #printable-receipt-area p {
-                font-size: inherit;
-                line-height: inherit;
+                font-size: inherit !important;
+                line-height: inherit !important;
+                color: #000000 !important;
+            }
+            #printable-receipt-area .receipt-logo-img {
+                height: var(--logo-height, 38px) !important;
+                max-height: var(--logo-height, 38px) !important;
             }
             #printable-receipt-area .receipt-dots {
                 color: #000000 !important;
-                font-size: calc(var(--print-font-size, 11.5px) - 1px) !important;
-                margin: 4px 0 !important;
+                font-size: calc(var(--receipt-font-size, 13px) - 1px) !important;
+                margin: 5px 0 !important;
             }
             .no-print {
                 display: none !important;
@@ -574,22 +597,22 @@
                         <!-- 3. Detail Pulau/Pompa, Operator, Jenis BBM, Volume (Titik Dua Sejajar) -->
                         <div class="mb-2 space-y-0.5">
                             <div class="flex">
-                                <span class="w-[118px] shrink-0">Pulau/Pompa</span>
+                                <span class="rec-label-detail shrink-0">Pulau/Pompa</span>
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-pump">10</span>
                             </div>
                             <div class="flex">
-                                <span class="w-[118px] shrink-0">Operator</span>
+                                <span class="rec-label-detail shrink-0">Operator</span>
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-operator">IMAM</span>
                             </div>
                             <div class="flex">
-                                <span class="w-[118px] shrink-0">Jenis BBM</span>
+                                <span class="rec-label-detail shrink-0">Jenis BBM</span>
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-fuel-name">BIO_SOLAR</span>
                             </div>
                             <div class="flex">
-                                <span class="w-[118px] shrink-0">Volume</span>
+                                <span class="rec-label-detail shrink-0">Volume</span>
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-volume">34.56 liter</span>
                             </div>
@@ -602,17 +625,17 @@
                         <div class="mb-2 space-y-0.5">
                             <div>Informasi Harga BBM (Rp/Liter)</div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Harga Non Subsidi</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Harga Non Subsidi</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-price-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">21,892</span>
                             </div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-price-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">15,092</span>
                             </div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Harga Jual</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Harga Jual</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-price-jual" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">6,800</span>
                             </div>
@@ -625,17 +648,17 @@
                         <div class="mb-2 space-y-0.5">
                             <div>Total Penjualan (Rp)</div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Tanpa Subsidi</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Tanpa Subsidi</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-total-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">756,674</span>
                             </div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-total-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">521,639</span>
                             </div>
                             <div class="flex items-baseline gap-1">
-                                <span class="w-[126px] shrink-0 whitespace-nowrap">Dibayar Konsumen</span>
+                                <span class="rec-label-price shrink-0 whitespace-nowrap">Dibayar Konsumen</span>
                                 <span class="shrink-0">:</span>
                                 <span id="rec-total-konsumen" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">235,035</span>
                             </div>
@@ -661,7 +684,7 @@
 
                         <!-- 7. No. Plat -->
                         <div id="rec-plate-row" class="my-2 flex">
-                            <span class="w-[82px] shrink-0">No. Plat</span>
+                            <span class="rec-label-plate shrink-0">No. Plat</span>
                             <span class="mr-1.5">:</span>
                             <span id="rec-plate">BK9154TQ</span>
                         </div>
@@ -1544,7 +1567,7 @@
             const receiptEl = document.getElementById('printable-receipt-area');
             const logoImgEl = document.getElementById('rec-logo-img');
             rootStyle.setProperty('--receipt-font-size', `${fmt.fontSize}px`);
-            rootStyle.setProperty('--print-font-size', `${Math.max(8, fmt.fontSize - 1.5)}px`);
+            rootStyle.setProperty('--print-font-size', `${fmt.fontSize}px`);
             if (receiptEl) {
                 receiptEl.style.fontSize = `${fmt.fontSize}px`;
                 receiptEl.style.lineHeight = fmt.lineHeight;
