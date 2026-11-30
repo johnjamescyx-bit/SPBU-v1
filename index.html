@@ -154,8 +154,8 @@
                 background: #ffffff !important;
                 margin: 0 auto !important;
                 padding: 0 !important;
-                width: var(--print-width, 100%) !important;
-                max-width: var(--print-width, 100%) !important;
+                width: 100% !important;
+                max-width: 100% !important;
                 height: auto !important;
                 overflow: visible !important;
             }
@@ -173,22 +173,22 @@
                 left: auto !important;
                 right: auto !important;
                 top: 0 !important;
-                width: 100% !important;
-                max-width: var(--print-width, 100%) !important;
+                width: var(--print-width, 100%) !important;
+                max-width: 100% !important;
                 margin-left: auto !important;
                 margin-right: auto !important;
                 margin-top: 0 !important;
                 margin-bottom: 0 !important;
                 padding-top: var(--print-pad-top, 2mm) !important;
                 padding-bottom: var(--print-pad-bottom, 3mm) !important;
-                padding-left: var(--print-pad-left, 3mm) !important;
-                padding-right: var(--print-pad-right, 3mm) !important;
+                padding-left: var(--print-pad-left, 2mm) !important;
+                padding-right: var(--print-pad-right, 2mm) !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 box-shadow: none !important;
                 border: none !important;
                 font-family: 'Inconsolata', 'Courier New', monospace !important;
-                font-size: var(--receipt-font-size, 13px) !important;
+                font-size: var(--print-font-size, 10.5px) !important;
                 line-height: var(--receipt-line-height, 1.15) !important;
             }
             #printable-receipt-area span,
@@ -198,13 +198,36 @@
                 line-height: inherit !important;
                 color: #000000 !important;
             }
+            #printable-receipt-area .flex {
+                display: flex !important;
+                align-items: baseline !important;
+            }
+            #printable-receipt-area .justify-between {
+                justify-content: space-between !important;
+            }
+            #printable-receipt-area .rec-label-detail {
+                width: 40% !important;
+                min-width: 0 !important;
+                white-space: nowrap !important;
+            }
+            #printable-receipt-area .rec-label-price {
+                width: 46% !important;
+                min-width: 0 !important;
+                white-space: nowrap !important;
+            }
+            #printable-receipt-area .rec-label-plate {
+                width: 28% !important;
+                min-width: 0 !important;
+                white-space: nowrap !important;
+            }
             #printable-receipt-area .receipt-logo-img {
-                height: var(--logo-height, 38px) !important;
-                max-height: var(--logo-height, 38px) !important;
+                height: var(--logo-height, 32px) !important;
+                max-height: var(--logo-height, 32px) !important;
+                max-width: 100% !important;
             }
             #printable-receipt-area .receipt-dots {
                 color: #000000 !important;
-                font-size: calc(var(--receipt-font-size, 13px) - 1px) !important;
+                font-size: calc(var(--print-font-size, 10.5px) - 1px) !important;
                 margin: 2px 0 !important;
             }
             .no-print {
@@ -515,8 +538,6 @@
                                     <span id="lbl-line-height" class="font-mono text-blue-700">1.15</span>
                                 </div>
                                 <input type="range" id="ctrl-line-height" min="0.75" max="1.65" step="0.05" value="1.15" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
-                            </div>
-                                <input type="range" id="ctrl-line-height" min="1.05" max="1.80" step="0.05" value="1.35" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
@@ -1590,8 +1611,9 @@
             const rootStyle = document.documentElement.style;
             const receiptEl = document.getElementById('printable-receipt-area');
             const logoImgEl = document.getElementById('rec-logo-img');
+            const printFontSize = Math.max(8.5, Math.min(Number(fmt.fontSize) || 13, 12.5));
             rootStyle.setProperty('--receipt-font-size', `${fmt.fontSize}px`);
-            rootStyle.setProperty('--print-font-size', `${fmt.fontSize}px`);
+            rootStyle.setProperty('--print-font-size', `${printFontSize}px`);
             if (receiptEl) {
                 receiptEl.style.fontSize = `${fmt.fontSize}px`;
                 receiptEl.style.lineHeight = fmt.lineHeight;
