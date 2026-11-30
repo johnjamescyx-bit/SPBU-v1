@@ -109,14 +109,100 @@
         }
 
         /* Lebar kolom label adaptif */
-        .rec-label-detail {
-            width: clamp(92px, 38%, 135px);
-        }
-        .rec-label-price {
-            width: clamp(104px, 42%, 152px);
-        }
+        /* Lebar label dibuat TETAP dalam satuan "ch" (lebar 1 huruf font struk).
+           Semua label memakai lebar yang sama, jadi titik dua (:) selalu lurus
+           satu kolom dan tidak ikut bergeser mengikuti panjang tulisan,
+           serta ikut membesar/mengecil mengikuti ukuran font. */
+        .rec-label-detail,
+        .rec-label-price,
         .rec-label-plate {
-            width: clamp(68px, 28%, 105px);
+            display: inline-block;
+            flex: 0 0 auto;
+            width: var(--rec-label-width, 19ch);
+            white-space: nowrap;
+        }
+
+        /* ===== Penggaris (ruler) ala Word di atas struk ===== */
+        .ruler-wrap {
+            position: relative;
+            height: 32px;
+            margin: 0 auto;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .ruler-bar {
+            position: absolute;
+            left: 0; right: 0; top: 6px;
+            height: 22px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background-image:
+                repeating-linear-gradient(to right, #94a3b8 0, #94a3b8 1px, transparent 1px, transparent 15px),
+                repeating-linear-gradient(to right, #475569 0, #475569 1px, transparent 1px, transparent 30px);
+            background-size: 100% 5px, 100% 10px;
+            background-position: 0 100%, 0 100%;
+            background-repeat: no-repeat;
+        }
+        .ruler-handle {
+            position: absolute;
+            top: 0;
+            width: 24px;
+            height: 32px;
+            margin-left: -12px;
+            cursor: ew-resize;
+            touch-action: none;
+            z-index: 5;
+        }
+        .ruler-handle .knob {
+            position: absolute;
+            top: 0; left: 5px;
+            width: 14px; height: 16px;
+            border-radius: 4px 4px 7px 7px;
+            background: var(--c, #2563eb);
+            color: #fff;
+            font: 800 11px/16px 'Inter', sans-serif;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,.3);
+        }
+        .ruler-handle::after {
+            content: '';
+            position: absolute;
+            left: 11px; top: 16px; bottom: 0;
+            width: 2px;
+            background: var(--c, #2563eb);
+        }
+        .rec-val-price { padding-right: var(--price-inset, 0px); }
+        .rec-val-total { padding-right: var(--total-inset, 0px); }
+        .mini-ruler {
+            position: relative;
+            height: 28px;
+            margin: 2px 0 4px;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .mini-ruler .ruler-bar { top: 6px; height: 18px; }
+        .mini-ruler .ruler-handle { height: 28px; }
+        .mini-ruler .ruler-handle::after { top: 16px; }
+        .mini-ruler-label {
+            position: absolute;
+            left: 3px; top: 3px;
+            padding: 0 3px;
+            background: #fff;
+            font: 600 8px/11px 'Inter', sans-serif;
+            color: #ea580c;
+            pointer-events: none;
+        }
+        .ruler-guide {
+            position: absolute;
+            top: 32px;
+            width: 0;
+            border-left: 1px dashed #ef4444;
+            pointer-events: none;
+            display: none;
+            z-index: 4;
         }
 
         .receipt-divider {
@@ -195,6 +281,29 @@
             #printable-receipt-area .receipt-dots {
                 color: #000000 !important;
             }
+            /* Penggaris (ruler) tidak boleh ikut tercetak */
+            .mini-ruler,
+            .mini-ruler *,
+            .ruler-wrap,
+            .ruler-wrap *,
+            .ruler-handle,
+            .ruler-bar,
+            .ruler-guide,
+            .mini-ruler-label {
+                display: none !important;
+                visibility: hidden !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+            }
+        }
+        /* Cadangan: aktif lewat JS saat proses cetak (untuk browser/aplikasi cetak yang tidak membaca media print) */
+        html.is-printing .mini-ruler,
+        html.is-printing .ruler-wrap,
+        html.is-printing .no-print {
+            display: none !important;
         }
 
         /* Custom Scrollbar */
@@ -563,6 +672,18 @@
                     </div>
                 </div>
 
+                <!-- Penggaris (ruler) geser posisi margin & titik dua -->
+                <div class="no-print">
+                    <div id="ruler-wrap" class="ruler-wrap w-full max-w-[335px]">
+                        <div id="ruler-bar" class="ruler-bar"></div>
+                        <div id="ruler-guide" class="ruler-guide"></div>
+                        <div id="handle-left" class="ruler-handle" data-kind="left" style="--c:#2563eb" title="Margin kiri"><div class="knob">[</div></div>
+                        <div id="handle-colon" class="ruler-handle" data-kind="colon" style="--c:#dc2626" title="Posisi titik dua (:)"><div class="knob">:</div></div>
+                        <div id="handle-right" class="ruler-handle" data-kind="right" style="--c:#16a34a" title="Margin kanan"><div class="knob">]</div></div>
+                    </div>
+                    <p class="text-center text-[10px] text-slate-500 mt-1">Geser penanda: <b class="text-blue-600">[</b> margin kiri &bull; <b class="text-red-600">:</b> titik dua &bull; <b class="text-green-600">]</b> margin kanan</p>
+                </div>
+
                 <!-- Kertas Struk Thermal SPBU Pertamina -->
                 <div class="flex justify-center py-2">
                     <div id="printable-receipt-area" class="receipt-paper w-full max-w-[335px] select-all">
@@ -626,20 +747,24 @@
                         <!-- 4. Informasi Harga BBM (Rp/Liter) -->
                         <div class="mb-2 space-y-0.5">
                             <div>Informasi Harga BBM (Rp/Liter)</div>
+                            <div class="mini-ruler no-print" data-key="priceInset">
+                                <div class="ruler-bar"><span class="mini-ruler-label">geser posisi harga</span></div>
+                                <div class="ruler-handle" style="--c:#ea580c" title="Geser: posisi angka harga (rata kanan)"><div class="knob">&rsaquo;</div></div>
+                            </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Harga Non Subsidi</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">21,892</span>
+                                <span id="rec-price-nonsubsidi" class="rec-val-price flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">21,892</span>
                             </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">15,092</span>
+                                <span id="rec-price-subsidi" class="rec-val-price flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">15,092</span>
                             </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Harga Jual</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-jual" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">6,800</span>
+                                <span id="rec-price-jual" class="rec-val-price flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">6,800</span>
                             </div>
                         </div>
 
@@ -648,20 +773,24 @@
                         <!-- 5. Total Penjualan (Rp) -->
                         <div class="mb-2 space-y-0.5">
                             <div>Total Penjualan (Rp)</div>
+                            <div class="mini-ruler no-print" data-key="totalInset">
+                                <div class="ruler-bar"><span class="mini-ruler-label">geser posisi harga</span></div>
+                                <div class="ruler-handle" style="--c:#ea580c" title="Geser: posisi angka harga (rata kanan)"><div class="knob">&rsaquo;</div></div>
+                            </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Tanpa Subsidi</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">756,674</span>
+                                <span id="rec-total-nonsubsidi" class="rec-val-total flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">756,674</span>
                             </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">521,639</span>
+                                <span id="rec-total-subsidi" class="rec-val-total flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">521,639</span>
                             </div>
                             <div class="flex items-baseline gap-1">
                                 <span class="rec-label-price shrink-0 whitespace-nowrap">Dibayar Konsumen</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-konsumen" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">235,035</span>
+                                <span id="rec-total-konsumen" class="rec-val-total flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">235,035</span>
                             </div>
                         </div>
 
@@ -1090,6 +1219,9 @@
                 padRight: 3,
                 padTop: 2,
                 logoHeight: 38,
+                labelCh: 19,
+                priceInset: 0,
+                totalInset: 0,
                 headerAlign: 'center',
                 footerAlign: 'center',
                 dividerStyle: 'dots'
@@ -1198,6 +1330,7 @@
         // dan wrapper di atas struk dibuat polos, sehingga tidak ada sisa layout yang menggeser struk.
         function preparePrint() {
             cleanupPrint();
+            document.documentElement.classList.add('is-printing');
             const receipt = document.getElementById('printable-receipt-area');
             if (!receipt) return;
             let node = receipt;
@@ -1213,6 +1346,7 @@
         }
 
         function cleanupPrint() {
+            document.documentElement.classList.remove('is-printing');
             document.querySelectorAll('.print-hide, .print-chain').forEach(el => {
                 el.classList.remove('print-hide', 'print-chain');
             });
@@ -1287,6 +1421,10 @@
                     btn.classList.add('text-slate-600', 'hover:text-slate-900');
                 }
             });
+
+            if (tabName === 'nota') {
+                setTimeout(() => { if (typeof updateRuler === 'function') updateRuler(); }, 30);
+            }
 
             if (tabName === 'riwayat') {
                 renderHistoryStats();
@@ -1567,7 +1705,153 @@
             rootSt.setProperty('--print-base-width', size === '58mm' ? '255px' : '335px');
             rootSt.setProperty('--print-zoom', size === '58mm' ? '0.8596' : '0.9026');
 
+            const rulerWrap = document.getElementById('ruler-wrap');
+            if (rulerWrap) {
+                rulerWrap.classList.remove('max-w-[335px]', 'max-w-[255px]');
+                rulerWrap.classList.add(size === '58mm' ? 'max-w-[255px]' : 'max-w-[335px]');
+            }
+
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+            updateRuler();
+        }
+
+        // ==================== PENGGARIS (RULER) GESER MARGIN & TITIK DUA ====================
+        function getReceiptMetrics() {
+            const receipt = document.getElementById('printable-receipt-area');
+            const W = receipt.getBoundingClientRect().width;
+            const probe = document.createElement('span');
+            probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;';
+            probe.textContent = '0'.repeat(20);
+            receipt.appendChild(probe);
+            const chPx = probe.getBoundingClientRect().width / 20 || 6.5;
+            probe.remove();
+            return { W, chPx };
+        }
+
+        function updateRuler() {
+            const wrap = document.getElementById('ruler-wrap');
+            const receipt = document.getElementById('printable-receipt-area');
+            if (!wrap || !receipt) return;
+            const fmt = { ...DEFAULT_SETTINGS.receiptFormat, ...(appSettings.receiptFormat || {}) };
+            const { W, chPx } = getReceiptMetrics();
+            const wrapW = wrap.getBoundingClientRect().width || W;
+
+            // Angka skala
+            const bar = document.getElementById('ruler-bar');
+            let html = '';
+            for (let i = 1; i * 30 < wrapW; i++) {
+                html += `<span style="position:absolute;left:${i * 30 + 2}px;top:2px;font-size:8px;line-height:1;color:#64748b">${i}</span>`;
+            }
+            bar.innerHTML = html;
+
+            const leftPx = Math.round(Number(fmt.padLeft) * 3);
+            const rightPx = Math.round(Number(fmt.padRight) * 3);
+            const colonPx = Math.round(leftPx + Number(fmt.labelCh) * chPx);
+
+            document.getElementById('handle-left').style.left = `${leftPx}px`;
+            document.getElementById('handle-colon').style.left = `${colonPx}px`;
+            document.getElementById('handle-right').style.left = `${wrapW - rightPx}px`;
+            updateMiniRulers();
+        }
+
+        // ----- Penggaris mini: posisi angka harga (Informasi Harga BBM & Total Penjualan) -----
+        function updateMiniRulers() {
+            const fmt = { ...DEFAULT_SETTINGS.receiptFormat, ...(appSettings.receiptFormat || {}) };
+            document.querySelectorAll('.mini-ruler').forEach(wrap => {
+                const w = wrap.getBoundingClientRect().width;
+                const inset = Math.max(0, Number(fmt[wrap.dataset.key]) || 0);
+                const handle = wrap.querySelector('.ruler-handle');
+                if (handle) handle.style.left = `${Math.max(0, w - inset)}px`;
+            });
+        }
+
+        function initMiniRulers() {
+            document.querySelectorAll('.mini-ruler').forEach(wrap => {
+                const handle = wrap.querySelector('.ruler-handle');
+                const key = wrap.dataset.key;
+                let dragging = false;
+                const move = (e) => {
+                    const rect = wrap.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    if (!appSettings.receiptFormat) appSettings.receiptFormat = { ...DEFAULT_SETTINGS.receiptFormat };
+                    appSettings.receiptFormat[key] = Math.max(0, Math.min(Math.round(rect.width * 0.6), Math.round(rect.width - x)));
+                    applyReceiptFormatToDOM();
+                };
+                handle.addEventListener('pointerdown', (e) => {
+                    dragging = true;
+                    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+                    move(e);
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+                handle.addEventListener('pointermove', (e) => { if (dragging) move(e); });
+                const end = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                };
+                handle.addEventListener('pointerup', end);
+                handle.addEventListener('pointercancel', end);
+            });
+        }
+
+        function onRulerDrag(kind, x, wrapW) {
+            if (!appSettings.receiptFormat) appSettings.receiptFormat = { ...DEFAULT_SETTINGS.receiptFormat };
+            const fmt = appSettings.receiptFormat;
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const { chPx } = getReceiptMetrics();
+
+            if (kind === 'left') {
+                fmt.padLeft = clamp(Math.round(x / 3), 0, 16);
+            } else if (kind === 'right') {
+                fmt.padRight = clamp(Math.round((wrapW - x) / 3), 0, 16);
+            } else if (kind === 'colon') {
+                const padLeftPx = Math.round(Number(fmt.padLeft) * 3);
+                fmt.labelCh = clamp(Math.round(((x - padLeftPx) / chPx) * 2) / 2, 8, 34);
+            }
+            applyReceiptFormatToDOM();
+
+            const guide = document.getElementById('ruler-guide');
+            const receipt = document.getElementById('printable-receipt-area');
+            guide.style.left = `${clamp(x, 0, wrapW)}px`;
+            guide.style.height = `${receipt.offsetHeight + 8}px`;
+        }
+
+        function initRuler() {
+            const wrap = document.getElementById('ruler-wrap');
+            if (!wrap) return;
+            const guide = document.getElementById('ruler-guide');
+            let dragging = null;
+
+            wrap.querySelectorAll('.ruler-handle').forEach(handle => {
+                handle.addEventListener('pointerdown', (e) => {
+                    dragging = handle.dataset.kind;
+                    try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+                    guide.style.display = 'block';
+                    const rect = wrap.getBoundingClientRect();
+                    onRulerDrag(dragging, e.clientX - rect.left, rect.width);
+                    e.preventDefault();
+                });
+                handle.addEventListener('pointermove', (e) => {
+                    if (dragging !== handle.dataset.kind) return;
+                    const rect = wrap.getBoundingClientRect();
+                    onRulerDrag(dragging, e.clientX - rect.left, rect.width);
+                });
+                const endDrag = () => {
+                    if (!dragging) return;
+                    dragging = null;
+                    guide.style.display = 'none';
+                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+                };
+                handle.addEventListener('pointerup', endDrag);
+                handle.addEventListener('pointercancel', endDrag);
+            });
+
+            window.addEventListener('resize', updateRuler);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateRuler);
+            }
+            updateRuler();
         }
 
         function toggleReceiptFormatPanel() {
@@ -1612,6 +1896,9 @@
             rootStyle.setProperty('--receipt-pad-right', `${Math.round(padRight * 3)}px`);
             rootStyle.setProperty('--receipt-pad-top', `${Math.max(6, Math.round(fmt.padTop * 3.5))}px`);
             rootStyle.setProperty('--logo-height', `${logoHeight}px`);
+            rootStyle.setProperty('--price-inset', `${Math.max(0, Number(fmt.priceInset) || 0)}px`);
+            rootStyle.setProperty('--total-inset', `${Math.max(0, Number(fmt.totalInset) || 0)}px`);
+            rootStyle.setProperty('--rec-label-width', `${Number(fmt.labelCh !== undefined ? fmt.labelCh : 19)}ch`);
             if (logoImgEl) {
                 logoImgEl.style.height = `${logoHeight}px`;
                 logoImgEl.style.maxHeight = `${logoHeight}px`;
@@ -1642,6 +1929,7 @@
                     el.classList.remove('hidden');
                 }
             });
+            updateRuler();
         }
 
         function updateReceiptFormatStyle() {
@@ -1653,6 +1941,9 @@
                 padRight: Number(document.getElementById('ctrl-pad-right').value) || 0,
                 padTop: Number(document.getElementById('ctrl-pad-top').value) || 0,
                 logoHeight: Number(document.getElementById('ctrl-logo-height').value) || 38,
+                labelCh: Number((appSettings.receiptFormat && appSettings.receiptFormat.labelCh) || 19),
+                priceInset: Number((appSettings.receiptFormat && appSettings.receiptFormat.priceInset) || 0),
+                totalInset: Number((appSettings.receiptFormat && appSettings.receiptFormat.totalInset) || 0),
                 headerAlign: document.getElementById('ctrl-header-align').value || 'center',
                 footerAlign: document.getElementById('ctrl-footer-align').value || 'center',
                 dividerStyle: document.getElementById('ctrl-divider-style').value || 'dots'
@@ -2213,6 +2504,8 @@
             applySettingsToUI();
             setPaperWidth((appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm');
             applyReceiptFormatToDOM();
+            initRuler();
+            initMiniRulers();
             selectFuel('BIO_SOLAR');
             setInputMode('LITER');
             startLiveClock();
