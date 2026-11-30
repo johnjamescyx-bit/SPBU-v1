@@ -191,44 +191,23 @@
                 font-size: var(--print-font-size, 10.5px) !important;
                 line-height: var(--receipt-line-height, 1.15) !important;
             }
-            #printable-receipt-area span,
-            #printable-receipt-area div,
-            #printable-receipt-area p {
-                font-size: inherit !important;
-                line-height: inherit !important;
-                color: #000000 !important;
+            #printable-receipt-area.has-rendered-image > :not(#receipt-print-image-box) {
+                display: none !important;
             }
-            #printable-receipt-area .flex {
+            #receipt-print-image-box {
                 display: flex !important;
-                align-items: baseline !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
             }
-            #printable-receipt-area .justify-between {
-                justify-content: space-between !important;
-            }
-            #printable-receipt-area .rec-label-detail {
-                width: 40% !important;
-                min-width: 0 !important;
-                white-space: nowrap !important;
-            }
-            #printable-receipt-area .rec-label-price {
-                width: 46% !important;
-                min-width: 0 !important;
-                white-space: nowrap !important;
-            }
-            #printable-receipt-area .rec-label-plate {
-                width: 28% !important;
-                min-width: 0 !important;
-                white-space: nowrap !important;
-            }
-            #printable-receipt-area .receipt-logo-img {
-                height: var(--logo-height, 32px) !important;
-                max-height: var(--logo-height, 32px) !important;
+            #receipt-print-image-box img {
+                display: block !important;
+                width: var(--print-width, 100%) !important;
                 max-width: 100% !important;
-            }
-            #printable-receipt-area .receipt-dots {
-                color: #000000 !important;
-                font-size: calc(var(--print-font-size, 10.5px) - 1px) !important;
-                margin: 2px 0 !important;
+                height: auto !important;
+                margin: 0 auto !important;
             }
             .no-print {
                 display: none !important;
@@ -740,6 +719,11 @@
                         <!-- 8. Catatan Subsidi Pemerintah -->
                         <div id="rec-footer-block" class="mt-2 text-center px-1">
                             <p id="rec-footer-text">Anda mendapat subsidi dari Pemerintah sebesar Rp 521,639 (Perhitungan Subsidi Unaudited atau Estimasi). Gunakan BBM Subsidi secara bijak.</p>
+                        </div>
+
+                        <!-- Wadah Gambar Hasil Render Pratinjau Khusus Mode Cetak Thermal -->
+                        <div id="receipt-print-image-box" class="hidden" aria-hidden="true">
+                            <img id="receipt-print-image" src="" alt="Struk Siap Cetak Thermal">
                         </div>
 
                     </div>
@@ -1742,9 +1726,305 @@
             const saved = saveCurrentTransaction(true);
             if (!saved) return;
             updateReceiptPreview();
-            setTimeout(() => {
+            renderReceiptToThermalImageAndPrint();
+        }
+
+        /**
+         * Menggambar ulang pratinjau struk ke Canvas menjadi gambar PNG tajam
+         * agar tata letak, spasi, posisi kiri/kanan, dan angka tidak berubah saat diprint ke thermal.
+         */
+        async function renderReceiptToThermalImageAndPrint() {
+            const receiptEl = document.getElementById('printable-receipt-area');
+            const imgBox = document.getElementById('receipt-print-image-box');
+            const printImg = document.getElementById('receipt-print-image');
+
+            if (!receiptEl || !imgBox || !printImg) {
                 window.print();
-            }, 120);
+                return;
+            }
+
+            try {
+                const fmt = { ...DEFAULT_SETTINGS.receiptFormat, ...(appSettings.receiptFormat || {}) };
+                const paperWidth = fmt.paperWidth || '80mm';
+                // Lebar kertas thermal dalam px pada 96 DPI (58mm ~ 219px, 80mm ~ 302px), dikali skala 3x agar tajam di thermal
+                const basePaperPx = paperWidth === '58mm' ? 218 : 302;
+                const scale = 3;
+                const widthPx = basePaperPx * scale;
+
+                const fontSizePx = (Number(fmt.fontSize) || 13) * scale * 0.88;
+                const lineHeightVal = Number(fmt.lineHeight) || 1.15;
+                const lineStepPx = Math.max(fontSizePx * 0.92, fontSizePx * lineHeightVal);
+
+                // Konversi padding mm ke px pada skala canvas (1mm ≈ 3.78px)
+                const pxPerMm = 3.78 * scale;
+                const padLeftPx = Math.round((Number(fmt.padLeft) || 0) * pxPerMm);
+                const padRightPx = Math.round((Number(fmt.padRight) || 0) * pxPerMm);
+                const padTopPx = Math.round((Number(fmt.padTop) || 0) * pxPerMm);
+                const contentWidthPx = Math.max(80 * scale, widthPx - padLeftPx - padRightPx);
+
+                const calc = getCalculatedValues();
+                const activeSpbu = getActiveSpbu();
+                const shiftText = document.getElementById('input-shift').value.trim() || '1';
+                const transNoText = document.getElementById('input-trans-no').value.trim() || '-';
+                const waktuText = formatDateTimeReceipt(document.getElementById('input-datetime').value);
+                const pumpText = document.getElementById('input-pump').value.trim() || '-';
+                const operatorText = document.getElementById('input-operator').value.trim() || '-';
+                const plateText = document.getElementById('input-plate').value.trim().toUpperCase();
+
+                const cashRaw = document.getElementById('input-cash').value;
+                const cashVal = cashRaw !== '' ? Math.max(0, Number(cashRaw)) : calc.totalKonsumen;
+                const changeVal = cashVal - calc.totalKonsumen;
+                const cashFormatted = formatCommaNumber(cashVal);
+                const changeFormatted = changeVal !== 0 ? `-${formatCommaNumber(Math.abs(changeVal))}` : '0';
+
+                const footerTemplate = appSettings.footerTemplate || DEFAULT_FOOTER_TEMPLATE;
+                const footerText = footerTemplate.replace(/\{SUBSIDI\}/g, formatCommaNumber(calc.totalSubsidi));
+
+                // Muat gambar logo jika ada
+                let logoImageObj = null;
+                if (appSettings.logoPngData && appSettings.logoPngData.startsWith('data:image/png')) {
+                    logoImageObj = await new Promise((resolve) => {
+                        const im = new Image();
+                        im.onload = () => resolve(im);
+                        im.onerror = () => resolve(null);
+                        im.src = appSettings.logoPngData;
+                    });
+                }
+
+                // Kanvas sementara untuk menghitung tinggi total struk secara akurat
+                const measureCanvas = document.createElement('canvas');
+                measureCanvas.width = widthPx;
+                measureCanvas.height = 3000;
+                const mCtx = measureCanvas.getContext('2d');
+
+                function wrapTextLines(ctx, text, maxWidth) {
+                    const words = String(text || '').split(/\s+/).filter(Boolean);
+                    if (words.length === 0) return [''];
+                    const lines = [];
+                    let current = words[0];
+                    for (let i = 1; i < words.length; i++) {
+                        const test = current + ' ' + words[i];
+                        if (ctx.measureText(test).width <= maxWidth) {
+                            current = test;
+                        } else {
+                            lines.push(current);
+                            current = words[i];
+                        }
+                    }
+                    lines.push(current);
+                    return lines;
+                }
+
+                function drawStruk(ctx, shouldDraw) {
+                    let y = padTopPx + 6 * scale;
+                    const fontSpec = `600 ${fontSizePx}px "Inconsolata", "Courier New", monospace`;
+                    const boldFontSpec = `700 ${fontSizePx}px "Inconsolata", "Courier New", monospace`;
+                    ctx.font = fontSpec;
+                    ctx.fillStyle = '#000000';
+                    ctx.textBaseline = 'top';
+
+                    const drawDots = () => {
+                        if (fmt.dividerStyle === 'none') return;
+                        ctx.save();
+                        ctx.font = `500 ${Math.max(8 * scale, fontSizePx - 1.5 * scale)}px "Inconsolata", "Courier New", monospace`;
+                        ctx.textAlign = 'left';
+                        const dotStr = '.'.repeat(160);
+                        if (shouldDraw) {
+                            ctx.fillText(dotStr, padLeftPx, y, contentWidthPx);
+                        }
+                        ctx.restore();
+                        y += Math.max(8 * scale, lineStepPx * 0.75);
+                    };
+
+                    const drawAlignedLines = (text, align) => {
+                        ctx.save();
+                        ctx.font = fontSpec;
+                        const lines = wrapTextLines(ctx, text, contentWidthPx);
+                        lines.forEach((ln) => {
+                            let x = padLeftPx;
+                            ctx.textAlign = 'left';
+                            if (align === 'center') {
+                                x = padLeftPx + contentWidthPx / 2;
+                                ctx.textAlign = 'center';
+                            } else if (align === 'right') {
+                                x = padLeftPx + contentWidthPx;
+                                ctx.textAlign = 'right';
+                            }
+                            if (shouldDraw) {
+                                ctx.fillText(ln, x, y);
+                            }
+                            y += lineStepPx;
+                        });
+                        ctx.restore();
+                    };
+
+                    const drawKeyColonRightValue = (label, value) => {
+                        ctx.save();
+                        ctx.font = fontSpec;
+                        ctx.textAlign = 'left';
+                        const colonX = padLeftPx + Math.min(contentWidthPx * 0.54, ctx.measureText('Subsidi Pemerintah').width + 10 * scale);
+                        if (shouldDraw) {
+                            ctx.fillText(label, padLeftPx, y, Math.max(40, colonX - padLeftPx - 4 * scale));
+                            ctx.fillText(':', colonX, y);
+                            ctx.textAlign = 'right';
+                            ctx.fillText(String(value), padLeftPx + contentWidthPx, y);
+                        }
+                        ctx.restore();
+                        y += lineStepPx;
+                    };
+
+                    const drawKeyColonInlineValue = (label, value, labelRatio = 0.42) => {
+                        ctx.save();
+                        ctx.font = fontSpec;
+                        ctx.textAlign = 'left';
+                        const colonX = padLeftPx + contentWidthPx * labelRatio;
+                        const valX = colonX + 8 * scale;
+                        if (shouldDraw) {
+                            ctx.fillText(label, padLeftPx, y, Math.max(30, colonX - padLeftPx - 4 * scale));
+                            ctx.fillText(':', colonX, y);
+                            ctx.fillText(String(value), valX, y, Math.max(30, padLeftPx + contentWidthPx - valX));
+                        }
+                        ctx.restore();
+                        y += lineStepPx;
+                    };
+
+                    // 1. Logo PNG & Identitas SPBU
+                    if (logoImageObj) {
+                        const targetH = (Number(fmt.logoHeight) || 38) * (scale * 0.78);
+                        const ratio = logoImageObj.naturalWidth && logoImageObj.naturalHeight
+                            ? logoImageObj.naturalWidth / logoImageObj.naturalHeight
+                            : 2.5;
+                        const targetW = Math.min(contentWidthPx, targetH * ratio);
+                        const logoX = fmt.headerAlign === 'left'
+                            ? padLeftPx
+                            : padLeftPx + (contentWidthPx - targetW) / 2;
+
+                        if (shouldDraw) {
+                            ctx.save();
+                            if (appSettings.logoGrayscale !== false) {
+                                ctx.filter = 'grayscale(100%) contrast(155%)';
+                            }
+                            ctx.drawImage(logoImageObj, logoX, y, targetW, targetH);
+                            ctx.restore();
+                        }
+                        y += targetH + 4 * scale;
+                    }
+
+                    drawAlignedLines(activeSpbu.spbuCode, fmt.headerAlign || 'center');
+                    drawAlignedLines(String(activeSpbu.spbuName || '').toUpperCase(), fmt.headerAlign || 'center');
+                    drawAlignedLines(String(activeSpbu.spbuAddress || '').toUpperCase(), fmt.headerAlign || 'center');
+
+                    drawDots();
+
+                    // 2. Shift, No. Trans & Waktu
+                    ctx.save();
+                    ctx.font = fontSpec;
+                    const leftInfo = `Shift: ${shiftText}`;
+                    const rightInfo = `No. Trans: ${transNoText}`;
+                    if (shouldDraw) {
+                        ctx.textAlign = 'left';
+                        ctx.fillText(leftInfo, padLeftPx, y);
+                        ctx.textAlign = 'right';
+                        ctx.fillText(rightInfo, padLeftPx + contentWidthPx, y);
+                    }
+                    ctx.restore();
+                    y += lineStepPx;
+
+                    drawAlignedLines(`Waktu: ${waktuText}`, 'left');
+
+                    drawDots();
+
+                    // 3. Detail Pompa, Operator, Jenis BBM, Volume
+                    drawKeyColonInlineValue('Pulau/Pompa', pumpText, 0.42);
+                    drawKeyColonInlineValue('Operator', operatorText, 0.42);
+                    drawKeyColonInlineValue('Jenis BBM', calc.fuelType, 0.42);
+                    drawKeyColonInlineValue('Volume', formatVolumeReceipt(calc.volume), 0.42);
+
+                    drawDots();
+
+                    // 4. Informasi Harga BBM (Rp/Liter)
+                    drawAlignedLines('Informasi Harga BBM (Rp/Liter)', 'left');
+                    drawKeyColonRightValue('Harga Non Subsidi', formatCommaNumber(calc.priceNonSubsidi));
+                    drawKeyColonRightValue('Subsidi Pemerintah', formatCommaNumber(calc.priceSubsidi));
+                    drawKeyColonRightValue('Harga Jual', formatCommaNumber(calc.priceJual));
+
+                    drawDots();
+
+                    // 5. Total Penjualan (Rp)
+                    drawAlignedLines('Total Penjualan (Rp)', 'left');
+                    drawKeyColonRightValue('Tanpa Subsidi', formatCommaNumber(calc.totalNonSubsidi));
+                    drawKeyColonRightValue('Subsidi Pemerintah', formatCommaNumber(calc.totalSubsidi));
+                    drawKeyColonRightValue('Dibayar Konsumen', formatCommaNumber(calc.totalKonsumen));
+
+                    drawDots();
+
+                    // 6. CASH & CHANGE
+                    ctx.save();
+                    ctx.font = boldFontSpec;
+                    ctx.textAlign = 'left';
+                    if (shouldDraw) ctx.fillText('CASH', padLeftPx, y);
+                    y += lineStepPx;
+                    ctx.font = fontSpec;
+                    ctx.textAlign = 'right';
+                    if (shouldDraw) ctx.fillText(cashFormatted, padLeftPx + contentWidthPx, y);
+                    y += lineStepPx + 2 * scale;
+
+                    ctx.font = boldFontSpec;
+                    ctx.textAlign = 'left';
+                    if (shouldDraw) ctx.fillText('CHANGE', padLeftPx, y);
+                    y += lineStepPx;
+                    ctx.font = fontSpec;
+                    ctx.textAlign = 'right';
+                    if (shouldDraw) ctx.fillText(changeFormatted, padLeftPx + contentWidthPx, y);
+                    y += lineStepPx;
+                    ctx.restore();
+
+                    drawDots();
+
+                    // 7. No. Plat
+                    if (plateText) {
+                        drawKeyColonInlineValue('No. Plat', plateText, 0.30);
+                        drawDots();
+                    }
+
+                    // 8. Footer Subsidi
+                    drawAlignedLines(footerText, fmt.footerAlign || 'center');
+
+                    y += padTopPx + 10 * scale;
+                    return Math.ceil(y);
+                }
+
+                const totalHeightPx = drawStruk(mCtx, false);
+                const finalCanvas = document.createElement('canvas');
+                finalCanvas.width = widthPx;
+                finalCanvas.height = totalHeightPx;
+                const fCtx = finalCanvas.getContext('2d');
+                fCtx.fillStyle = '#ffffff';
+                fCtx.fillRect(0, 0, widthPx, totalHeightPx);
+                drawStruk(fCtx, true);
+
+                const pngDataUrl = finalCanvas.toDataURL('image/png');
+                printImg.src = pngDataUrl;
+                receiptEl.classList.add('has-rendered-image');
+                imgBox.classList.remove('hidden');
+
+                const cleanupAfterPrint = () => {
+                    receiptEl.classList.remove('has-rendered-image');
+                    imgBox.classList.add('hidden');
+                    window.removeEventListener('afterprint', cleanupAfterPrint);
+                };
+                window.addEventListener('afterprint', cleanupAfterPrint);
+
+                setTimeout(() => {
+                    window.print();
+                    setTimeout(cleanupAfterPrint, 1500);
+                }, 150);
+            } catch (err) {
+                console.error('Gagal merender gambar struk:', err);
+                receiptEl.classList.remove('has-rendered-image');
+                imgBox.classList.add('hidden');
+                window.print();
+            }
         }
 
         function saveAndNextTransaction() {
