@@ -152,11 +152,15 @@
             }
             #printable-receipt-area {
                 position: relative !important;
-                left: 0 !important;
+                left: auto !important;
+                right: auto !important;
                 top: 0 !important;
-                width: var(--print-width, 80mm) !important;
-                max-width: var(--print-width, 80mm) !important;
-                margin: 0 auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
                 padding-top: var(--print-pad-top, 3mm) !important;
                 padding-bottom: var(--print-pad-bottom, 5mm) !important;
                 padding-left: var(--print-pad-left, 4mm) !important;
