@@ -6,7 +6,7 @@
     <title>Nota & Struk SPBU Pertamina - BIO_SOLAR & PREMIUM</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter untuk UI & Inconsolata/Courier Prime untuk font struk thermal autentik -->
+    <!-- Google Fonts: Inter untuk UI & Inconsolata untuk font struk thermal autentik -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,10 +31,11 @@
         .receipt-paper {
             font-family: 'Inconsolata', 'Courier New', monospace;
             background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 50%, #f1f1f1 100%);
-            color: #2c2c2c; /* Warna tinta thermal dot-matrix realistis di layar */
+            color: #2c2c2c;
             box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.16), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
             position: relative;
             letter-spacing: 0.01em;
+            box-sizing: border-box;
         }
 
         /* Efek gerigi potongan kertas thermal atas & bawah di layar */
@@ -60,22 +61,34 @@
 
         /* Pengaturan Logo PNG di Kepala Struk */
         .receipt-logo-img {
+            height: var(--logo-height, 38px);
             max-height: var(--logo-height, 38px);
-            max-width: 185px;
+            max-width: 100%;
+            width: auto;
             object-fit: contain;
         }
         .receipt-logo-grayscale {
             filter: grayscale(100%) contrast(155%) brightness(95%);
         }
 
-        /* Variabel Kustom Ukuran Font, Jarak Baris & Padding Struk */
+        /* Variabel Kustom Ukuran Font, Jarak Baris & Padding Kiri/Kanan Terpisah (Identik PC & Android) */
         #printable-receipt-area {
             font-size: var(--receipt-font-size, 13px);
             line-height: var(--receipt-line-height, 1.35);
-            padding-top: var(--receipt-pad-top, 24px);
-            padding-bottom: var(--receipt-pad-bottom, 24px);
-            padding-left: var(--receipt-pad-x, 22px);
-            padding-right: var(--receipt-pad-x, 22px);
+            padding-top: var(--receipt-pad-top, 15px);
+            padding-bottom: var(--receipt-pad-bottom, 22px);
+            padding-left: var(--receipt-pad-left, 16px);
+            padding-right: var(--receipt-pad-right, 16px);
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        /* Pastikan seluruh elemen teks & angka di dalam struk mengikuti ukuran font struk */
+        #printable-receipt-area span,
+        #printable-receipt-area div,
+        #printable-receipt-area p {
+            font-size: inherit;
+            line-height: inherit;
         }
 
         /* Garis pemisah tipis putus-putus samar seperti cetakan SPBU */
@@ -129,14 +142,20 @@
                 margin: 0 auto;
                 padding-top: var(--print-pad-top, 3mm) !important;
                 padding-bottom: var(--print-pad-bottom, 4mm) !important;
-                padding-left: var(--print-pad-x, 4mm) !important;
-                padding-right: var(--print-pad-x, 4mm) !important;
+                padding-left: var(--print-pad-left, 4mm) !important;
+                padding-right: var(--print-pad-right, 4mm) !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 box-shadow: none !important;
                 border: none !important;
                 font-size: var(--print-font-size, 11.5px) !important;
                 line-height: var(--receipt-line-height, 1.32) !important;
+            }
+            #printable-receipt-area span,
+            #printable-receipt-area div,
+            #printable-receipt-area p {
+                font-size: inherit;
+                line-height: inherit;
             }
             #printable-receipt-area .receipt-dots {
                 color: #000000 !important;
@@ -198,32 +217,32 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">E-NOTA SPBU</h1>
-                        <span id="header-spbu-code" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-mono">14202154</span>
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">E-NOTA SPBU</h1>
+                            <span id="header-spbu-code" class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-mono">14202154</span>
+                        </div>
+                        <p id="header-spbu-name" class="text-xs text-slate-500 font-medium truncate max-w-[260px] sm:max-w-md">SPBU PEMATANG SIANTAR</p>
                     </div>
-                    <p id="header-spbu-name" class="text-xs text-slate-500 font-medium truncate max-w-[260px] sm:max-w-md">SPBU PEMATANG SIANTAR</p>
                 </div>
-            </div>
 
-            <!-- Navigasi Tab -->
-            <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto">
-                <button onclick="switchTab('nota')" id="tab-btn-nota" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm">
-                    <i class="fa-solid fa-receipt"></i>
-                    <span>Buat Nota</span>
-                </button>
-                <button onclick="switchTab('riwayat')" id="tab-btn-riwayat" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span>Riwayat Transaksi</span>
-                    <span id="badge-history-count" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
-                </button>
-                <button onclick="switchTab('pengaturan')" id="tab-btn-pengaturan" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span>Kelola SPBU & Harga</span>
-                </button>
-            </nav>
+                <!-- Navigasi Tab -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 overflow-x-auto">
+                    <button onclick="switchTab('nota')" id="tab-btn-nota" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Buat Nota</span>
+                    </button>
+                    <button onclick="switchTab('riwayat')" id="tab-btn-riwayat" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Riwayat Transaksi</span>
+                        <span id="badge-history-count" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+                    </button>
+                    <button onclick="switchTab('pengaturan')" id="tab-btn-pengaturan" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Kelola SPBU & Harga</span>
+                    </button>
+                </nav>
+            </div>
         </div>
-    </div>
-</header>
+    </header>
 
     <!-- Konten Utama -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -435,57 +454,64 @@
                         </div>
                     </div>
 
-                    <!-- Panel Edit Posisi, Format & Ukuran Font Struk (Live) -->
+                    <!-- Panel Edit Posisi, Format & Ukuran Font Struk (Seragam PC & Android) -->
                     <div id="receipt-format-panel" class="hidden pt-3 border-t border-slate-100 space-y-3 text-xs">
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
                                     <span>Ukuran Font</span>
                                     <span id="lbl-font-size" class="font-mono text-blue-700">13px</span>
                                 </div>
-                                <input type="range" id="ctrl-font-size" min="9" max="17" step="0.5" value="13" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                                <input type="range" id="ctrl-font-size" min="9" max="17" step="0.5" value="13" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
                                     <span>Spasi Baris</span>
                                     <span id="lbl-line-height" class="font-mono text-blue-700">1.35</span>
                                 </div>
-                                <input type="range" id="ctrl-line-height" min="1.05" max="1.80" step="0.05" value="1.35" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                                <input type="range" id="ctrl-line-height" min="1.05" max="1.80" step="0.05" value="1.35" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
-                                    <span>Margin Kiri/Kanan</span>
-                                    <span id="lbl-pad-x" class="font-mono text-blue-700">4mm</span>
+                                    <span>Atur Kiri</span>
+                                    <span id="lbl-pad-left" class="font-mono text-blue-700">4mm</span>
                                 </div>
-                                <input type="range" id="ctrl-pad-x" min="0" max="12" step="1" value="4" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                                <input type="range" id="ctrl-pad-left" min="0" max="16" step="1" value="4" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold text-slate-700 mb-1">
+                                    <span>Atur Kanan</span>
+                                    <span id="lbl-pad-right" class="font-mono text-blue-700">4mm</span>
+                                </div>
+                                <input type="range" id="ctrl-pad-right" min="0" max="16" step="1" value="4" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
                                     <span>Margin Atas Cetak</span>
                                     <span id="lbl-pad-top" class="font-mono text-blue-700">3mm</span>
                                 </div>
-                                <input type="range" id="ctrl-pad-top" min="0" max="20" step="1" value="3" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                                <input type="range" id="ctrl-pad-top" min="0" max="20" step="1" value="3" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
                             <div>
                                 <div class="flex justify-between font-semibold text-slate-700 mb-1">
-                                    <span>Tinggi Logo PNG</span>
+                                    <span>Ukuran Logo</span>
                                     <span id="lbl-logo-height" class="font-mono text-blue-700">38px</span>
                                 </div>
-                                <input type="range" id="ctrl-logo-height" min="20" max="80" step="2" value="38" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer">
+                                <input type="range" id="ctrl-logo-height" min="20" max="80" step="2" value="38" oninput="updateReceiptFormatStyle()" class="w-full accent-blue-700 cursor-pointer touch-pan-y">
                             </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                             <div>
                                 <label class="block font-semibold text-slate-700 mb-1">Posisi Header & Logo</label>
-                                <select id="ctrl-header-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                <select id="ctrl-header-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
                                     <option value="center">Rata Tengah (Center)</option>
                                     <option value="left">Rata Kiri (Left)</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3 pt-1">
                             <div>
                                 <label class="block font-semibold text-slate-700 mb-1">Posisi Teks Footer</label>
-                                <select id="ctrl-footer-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                <select id="ctrl-footer-align" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
                                     <option value="center">Rata Tengah (Center)</option>
                                     <option value="left">Rata Kiri (Left)</option>
                                     <option value="justify">Rata Kiri-Kanan</option>
@@ -493,7 +519,7 @@
                             </div>
                             <div>
                                 <label class="block font-semibold text-slate-700 mb-1">Garis Pemisah</label>
-                                <select id="ctrl-divider-style" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                <select id="ctrl-divider-style" onchange="updateReceiptFormatStyle()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
                                     <option value="dots">Titik-Titik (......)</option>
                                     <option value="none">Tanpa Garis (Polos)</option>
                                 </select>
@@ -575,20 +601,20 @@
                         <!-- 4. Informasi Harga BBM (Rp/Liter) -->
                         <div class="mb-2 space-y-0.5">
                             <div>Informasi Harga BBM (Rp/Liter)</div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Harga Non Subsidi</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Harga Non Subsidi</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-nonsubsidi" class="w-[68px] shrink-0 text-right font-mono tabular-nums">21,892</span>
+                                <span id="rec-price-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">21,892</span>
                             </div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-subsidi" class="w-[68px] shrink-0 text-right font-mono tabular-nums">15,092</span>
+                                <span id="rec-price-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">15,092</span>
                             </div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Harga Jual</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Harga Jual</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-price-jual" class="w-[68px] shrink-0 text-right font-mono tabular-nums">6,800</span>
+                                <span id="rec-price-jual" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">6,800</span>
                             </div>
                         </div>
 
@@ -598,20 +624,20 @@
                         <!-- 5. Total Penjualan (Rp) -->
                         <div class="mb-2 space-y-0.5">
                             <div>Total Penjualan (Rp)</div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Tanpa Subsidi</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Tanpa Subsidi</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-nonsubsidi" class="w-[68px] shrink-0 text-right font-mono tabular-nums">756,674</span>
+                                <span id="rec-total-nonsubsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">756,674</span>
                             </div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Subsidi Pemerintah</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-subsidi" class="w-[68px] shrink-0 text-right font-mono tabular-nums">521,639</span>
+                                <span id="rec-total-subsidi" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">521,639</span>
                             </div>
-                            <div class="flex items-baseline">
-                                <span class="w-[128px] shrink-0 whitespace-nowrap">Dibayar Konsumen</span>
+                            <div class="flex items-baseline gap-1">
+                                <span class="w-[126px] shrink-0 whitespace-nowrap">Dibayar Konsumen</span>
                                 <span class="shrink-0">:</span>
-                                <span id="rec-total-konsumen" class="w-[68px] shrink-0 text-right font-mono tabular-nums">235,035</span>
+                                <span id="rec-total-konsumen" class="flex-1 min-w-0 text-right tabular-nums whitespace-nowrap">235,035</span>
                             </div>
                         </div>
 
@@ -1043,7 +1069,8 @@
                 paperWidth: '80mm',
                 fontSize: 13,
                 lineHeight: 1.35,
-                padX: 4,
+                padLeft: 4,
+                padRight: 4,
                 padTop: 3,
                 logoHeight: 38,
                 headerAlign: 'center',
@@ -1159,6 +1186,14 @@
                     if (!Array.isArray(appSettings.spbuList) || appSettings.spbuList.length === 0) {
                         appSettings.spbuList = JSON.parse(JSON.stringify(DEFAULT_SPBU_LIST));
                     }
+                    const oldFmt = parsed.receiptFormat || {};
+                    const fallbackSide = oldFmt.padX !== undefined ? Number(oldFmt.padX) : 4;
+                    appSettings.receiptFormat = {
+                        ...DEFAULT_SETTINGS.receiptFormat,
+                        ...oldFmt,
+                        padLeft: oldFmt.padLeft !== undefined ? Number(oldFmt.padLeft) : fallbackSide,
+                        padRight: oldFmt.padRight !== undefined ? Number(oldFmt.padRight) : fallbackSide
+                    };
                 }
             } catch (e) {
                 console.error('Gagal memuat pengaturan:', e);
@@ -1297,10 +1332,6 @@
                 volume = prices.jual > 0 ? Number((totalKonsumen / prices.jual).toFixed(2)) : 0;
             }
 
-            // Perhitungan sesuai rincian struk Pertamina:
-            // Tanpa Subsidi = Volume * Harga Non Subsidi
-            // Dibayar Konsumen = Volume * Harga Jual
-            // Subsidi Pemerintah = Tanpa Subsidi - Dibayar Konsumen (agar penjumlahan selalu pas)
             const totalNonSubsidi = Math.round(volume * prices.nonSubsidi);
             const totalSubsidi = Math.max(0, totalNonSubsidi - totalKonsumen);
 
@@ -1363,12 +1394,15 @@
             const container = document.getElementById('rec-logo-container');
             const img = document.getElementById('rec-logo-img');
             const placeholder = document.getElementById('rec-logo-placeholder');
+            const logoHeight = Number((appSettings.receiptFormat && appSettings.receiptFormat.logoHeight) || 38);
 
             if (appSettings.logoPngData && appSettings.logoPngData.startsWith('data:image/png')) {
                 container.classList.remove('hidden');
                 container.classList.add('flex');
                 placeholder.classList.add('hidden');
                 img.src = appSettings.logoPngData;
+                img.style.height = `${logoHeight}px`;
+                img.style.maxHeight = `${logoHeight}px`;
                 if (appSettings.logoGrayscale !== false) {
                     img.classList.add('receipt-logo-grayscale');
                 } else {
@@ -1419,7 +1453,7 @@
             document.getElementById('rec-total-subsidi').textContent = formatCommaNumber(calc.totalSubsidi);
             document.getElementById('rec-total-konsumen').textContent = formatCommaNumber(calc.totalKonsumen);
 
-            // CASH & CHANGE (Persis seperti foto referensi)
+            // CASH & CHANGE
             const cashRaw = document.getElementById('input-cash').value;
             const cashVal = cashRaw !== '' ? Math.max(0, Number(cashRaw)) : calc.totalKonsumen;
             const changeVal = cashVal - calc.totalKonsumen;
@@ -1484,36 +1518,50 @@
 
         function applyReceiptFormatToDOM() {
             const fmt = { ...DEFAULT_SETTINGS.receiptFormat, ...(appSettings.receiptFormat || {}) };
+            const padLeft = Number(fmt.padLeft !== undefined ? fmt.padLeft : 4);
+            const padRight = Number(fmt.padRight !== undefined ? fmt.padRight : 4);
+            const logoHeight = Number(fmt.logoHeight !== undefined ? fmt.logoHeight : 38);
 
-            // Sinkronkan kontrol UI
             document.getElementById('ctrl-font-size').value = fmt.fontSize;
             document.getElementById('ctrl-line-height').value = fmt.lineHeight;
-            document.getElementById('ctrl-pad-x').value = fmt.padX;
+            document.getElementById('ctrl-pad-left').value = padLeft;
+            document.getElementById('ctrl-pad-right').value = padRight;
             document.getElementById('ctrl-pad-top').value = fmt.padTop;
-            document.getElementById('ctrl-logo-height').value = fmt.logoHeight;
+            document.getElementById('ctrl-logo-height').value = logoHeight;
             document.getElementById('ctrl-header-align').value = fmt.headerAlign;
             document.getElementById('ctrl-footer-align').value = fmt.footerAlign;
             document.getElementById('ctrl-divider-style').value = fmt.dividerStyle;
 
-            // Label indikator angka
             document.getElementById('lbl-font-size').textContent = `${fmt.fontSize}px`;
             document.getElementById('lbl-line-height').textContent = Number(fmt.lineHeight).toFixed(2);
-            document.getElementById('lbl-pad-x').textContent = `${fmt.padX}mm`;
+            document.getElementById('lbl-pad-left').textContent = `${padLeft}mm`;
+            document.getElementById('lbl-pad-right').textContent = `${padRight}mm`;
             document.getElementById('lbl-pad-top').textContent = `${fmt.padTop}mm`;
-            document.getElementById('lbl-logo-height').textContent = `${fmt.logoHeight}px`;
+            document.getElementById('lbl-logo-height').textContent = `${logoHeight}px`;
 
-            // Terapkan CSS Variables ke layar & mode print
+            // Skala satuan yang sama persis antara layar PC & Android (1mm setara 3px di layar pratinjau)
             const rootStyle = document.documentElement.style;
+            const receiptEl = document.getElementById('printable-receipt-area');
+            const logoImgEl = document.getElementById('rec-logo-img');
             rootStyle.setProperty('--receipt-font-size', `${fmt.fontSize}px`);
             rootStyle.setProperty('--print-font-size', `${Math.max(8, fmt.fontSize - 1.5)}px`);
+            if (receiptEl) {
+                receiptEl.style.fontSize = `${fmt.fontSize}px`;
+                receiptEl.style.lineHeight = fmt.lineHeight;
+            }
             rootStyle.setProperty('--receipt-line-height', fmt.lineHeight);
-            rootStyle.setProperty('--receipt-pad-x', `${Math.max(6, fmt.padX * 4.5)}px`);
-            rootStyle.setProperty('--receipt-pad-top', `${Math.max(8, fmt.padTop * 5)}px`);
-            rootStyle.setProperty('--print-pad-x', `${fmt.padX}mm`);
+            rootStyle.setProperty('--receipt-pad-left', `${Math.round(padLeft * 3)}px`);
+            rootStyle.setProperty('--receipt-pad-right', `${Math.round(padRight * 3)}px`);
+            rootStyle.setProperty('--receipt-pad-top', `${Math.max(6, Math.round(fmt.padTop * 3.5))}px`);
+            rootStyle.setProperty('--print-pad-left', `${padLeft}mm`);
+            rootStyle.setProperty('--print-pad-right', `${padRight}mm`);
             rootStyle.setProperty('--print-pad-top', `${fmt.padTop}mm`);
-            rootStyle.setProperty('--logo-height', `${fmt.logoHeight}px`);
+            rootStyle.setProperty('--logo-height', `${logoHeight}px`);
+            if (logoImgEl) {
+                logoImgEl.style.height = `${logoHeight}px`;
+                logoImgEl.style.maxHeight = `${logoHeight}px`;
+            }
 
-            // Posisi Header & Logo
             const headerBlock = document.getElementById('rec-header-block');
             const logoContainer = document.getElementById('rec-logo-container');
             if (fmt.headerAlign === 'left') {
@@ -1528,12 +1576,10 @@
                 logoContainer.classList.add('justify-center');
             }
 
-            // Posisi Footer
             const footerBlock = document.getElementById('rec-footer-block');
             footerBlock.classList.remove('text-center', 'text-left', 'text-justify');
             footerBlock.classList.add(`text-${fmt.footerAlign}`);
 
-            // Garis pemisah titik-titik atau polos
             document.querySelectorAll('.receipt-dots').forEach(el => {
                 if (fmt.dividerStyle === 'none') {
                     el.classList.add('hidden');
@@ -1548,7 +1594,8 @@
                 paperWidth: (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm',
                 fontSize: Number(document.getElementById('ctrl-font-size').value) || 13,
                 lineHeight: Number(document.getElementById('ctrl-line-height').value) || 1.35,
-                padX: Number(document.getElementById('ctrl-pad-x').value) || 0,
+                padLeft: Number(document.getElementById('ctrl-pad-left').value) || 0,
+                padRight: Number(document.getElementById('ctrl-pad-right').value) || 0,
                 padTop: Number(document.getElementById('ctrl-pad-top').value) || 0,
                 logoHeight: Number(document.getElementById('ctrl-logo-height').value) || 38,
                 headerAlign: document.getElementById('ctrl-header-align').value || 'center',
@@ -1877,7 +1924,6 @@
             appSettings.activeSpbuId = target.id;
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
 
-            // Terapkan default pompa, operator, shift & no trans SPBU terpilih ke form nota
             document.getElementById('input-pump').value = target.defaultPump || '01';
             document.getElementById('input-operator').value = target.defaultOperator || 'OPERATOR';
             document.getElementById('input-shift').value = target.defaultShift || '1';
