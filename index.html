@@ -195,6 +195,9 @@
             color: #ea580c;
             pointer-events: none;
         }
+        #print-canvas-wrap { display: none; }
+        html.print-measure #printable-receipt-area .no-print,
+        html.print-measure #printable-receipt-area .mini-ruler { display: none !important; }
         .rec-off { display: none !important; }
         .rec-gap { margin-top: 3px; }
         @media screen {
@@ -304,6 +307,21 @@
                 padding: 0 !important;
                 border: 0 !important;
             }
+        }
+        @media print {
+            /* Mode gambar hitam-putih (tajam untuk printer thermal): hanya gambar yang dicetak */
+            html.print-image body > *:not(#print-canvas-wrap) { display: none !important; }
+            html.print-image #print-canvas-wrap { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            html.print-image #print-canvas {
+                display: block !important;
+                width: 100% !important;
+                height: auto !important;
+                image-rendering: pixelated;
+                image-rendering: crisp-edges;
+            }
+            /* Mode teks biasa: tebalkan tulisan agar tidak tipis/buram */
+            html.print-bold1 #printable-receipt-area { -webkit-text-stroke: 0.25px #000; font-weight: 600; }
+            html.print-bold2 #printable-receipt-area { -webkit-text-stroke: 0.5px #000; font-weight: 700; }
         }
         /* Cadangan: aktif lewat JS saat proses cetak (untuk browser/aplikasi cetak yang tidak membaca media print) */
         html.is-printing .mini-ruler,
@@ -693,6 +711,36 @@
                                     <option value="none">Tanpa Garis (Polos)</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                            <div class="font-bold text-slate-800">Kualitas Cetak Printer Thermal</div>
+                            <label class="flex items-start gap-2 font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="opt-print-image" onchange="savePrintOpts()" class="mt-0.5 rounded text-blue-600">
+                                <span>Cetak sebagai gambar hitam-putih (lebih tajam, tidak buram)
+                                    <span class="block font-normal text-[11px] text-slate-500">Struk digambar ulang tanpa warna abu-abu, sesuai resolusi printer thermal.</span></span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Ketebalan tulisan</label>
+                                    <select id="opt-print-weight" onchange="savePrintOpts()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                        <option value="0">Normal</option>
+                                        <option value="1">Tebal</option>
+                                        <option value="2">Sangat tebal</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Lebar gambar (dot)</label>
+                                    <select id="opt-print-dots" onchange="savePrintOpts()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                        <option value="auto">Otomatis (58mm=384, 80mm=576)</option>
+                                        <option value="384">384 (58mm)</option>
+                                        <option value="464">464 (58mm penuh)</option>
+                                        <option value="576">576 (80mm)</option>
+                                        <option value="640">640 (80mm penuh)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="button" onclick="openPrintPreview()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Lihat Hasil Cetak (hitam-putih)</button>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -1112,6 +1160,23 @@
 
     </main>
 
+    <!-- Wadah gambar hitam-putih untuk dicetak (hanya tampil saat cetak) -->
+    <div id="print-canvas-wrap" aria-hidden="true"><canvas id="print-canvas" width="576" height="10"></canvas></div>
+
+    <!-- Pratinjau hasil cetak (gambar hitam-putih) -->
+    <div id="print-preview-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/60 p-4 no-print" onclick="if(event.target===this) closePrintPreview()">
+        <div class="bg-white rounded-2xl max-w-sm w-full max-h-[92vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Hasil Cetak (hitam-putih)</h3>
+                    <p id="print-preview-info" class="text-[11px] text-slate-500"></p>
+                </div>
+                <button type="button" onclick="closePrintPreview()" class="text-slate-400 hover:text-slate-700 p-1"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button>
+            </div>
+            <div class="p-3 overflow-y-auto bg-slate-200 flex justify-center"><img id="print-preview-img" alt="Pratinjau hasil cetak" class="bg-white shadow max-w-full" style="image-rendering:pixelated"></div>
+        </div>
+    </div>
+
     <!-- Editor Susunan Struk (pindah, hapus, tambah baris) -->
     <div id="layout-modal" class="fixed inset-0 z-50 hidden items-stretch justify-end bg-slate-900/30 no-print" onclick="if(event.target===this) closeLayoutEditor()">
         <div class="bg-white w-full sm:max-w-md h-full flex flex-col shadow-2xl">
@@ -1309,6 +1374,7 @@
             footerTemplate: DEFAULT_FOOTER_TEMPLATE,
             closingText: 'TERIMA KASIH DAN SELAMAT JALAN',
             layout: { order: [], hidden: [], custom: [] },
+            printOpts: { imageMode: true, weight: 1, dots: 'auto' },
             logoPngData: '',
             logoGrayscale: true,
             receiptFormat: {
@@ -1482,9 +1548,199 @@
         // ==================== PERSIAPAN CETAK (STRUK SAMA DENGAN PRATINJAU) ====================
         // Saat mencetak, semua elemen selain struk disembunyikan dengan display:none,
         // dan wrapper di atas struk dibuat polos, sehingga tidak ada sisa layout yang menggeser struk.
-        function preparePrint() {
-            cleanupPrint();
-            document.documentElement.classList.add('is-printing');
+        let printImageReady = false;
+
+        function getPrintOpts() {
+            const o = (appSettings && appSettings.printOpts) || {};
+            return {
+                imageMode: o.imageMode !== false,
+                weight: [0, 1, 2].includes(Number(o.weight)) ? Number(o.weight) : 1,
+                dots: o.dots || 'auto'
+            };
+        }
+
+        function savePrintOpts() {
+            appSettings.printOpts = {
+                imageMode: document.getElementById('opt-print-image').checked,
+                weight: Number(document.getElementById('opt-print-weight').value) || 0,
+                dots: document.getElementById('opt-print-dots').value || 'auto'
+            };
+            try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings)); } catch (e) {}
+        }
+
+        function loadPrintOptsToUI() {
+            const o = getPrintOpts();
+            const a = document.getElementById('opt-print-image');
+            if (!a) return;
+            a.checked = o.imageMode;
+            document.getElementById('opt-print-weight').value = String(o.weight);
+            document.getElementById('opt-print-dots').value = String(o.dots);
+        }
+
+        // Menggambar ulang struk ke canvas pada resolusi printer lalu diubah menjadi hitam-putih murni (1-bit).
+        // Posisi setiap kata diambil langsung dari tampilan struk, jadi hasilnya sama dengan pratinjau.
+        function renderPrintCanvas() {
+            const receipt = document.getElementById('printable-receipt-area');
+            const canvas = document.getElementById('print-canvas');
+            if (!receipt || !canvas) return false;
+
+            const opts = getPrintOpts();
+            const paper = (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm';
+            const dots = opts.dots === 'auto' ? (paper === '58mm' ? 384 : 576) : (Number(opts.dots) || 576);
+            const baseW = paper === '58mm' ? 255 : 335;
+
+            // Ukur pada lebar baku (sama seperti saat dicetak), lalu kembalikan
+            const prevW = receipt.style.width, prevMax = receipt.style.maxWidth;
+            receipt.style.width = baseW + 'px';
+            receipt.style.maxWidth = 'none';
+            document.documentElement.classList.add('print-measure');
+            try {
+                const rr = receipt.getBoundingClientRect();
+                if (!rr.width || !rr.height) return false;
+                const scale = dots / rr.width;
+                const H = Math.max(10, Math.ceil(rr.height * scale));
+                canvas.width = dots;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, dots, H);
+                ctx.fillStyle = '#000000';
+                ctx.strokeStyle = '#000000';
+                ctx.lineJoin = 'round';
+
+                const strokeW = [0, 0.55, 1.0][opts.weight];
+                const threshold = [140, 165, 185][opts.weight];
+                const boldFont = opts.weight > 0;
+
+                const drawChars = (str, x, baseY, cs, ls) => {
+                    for (const ch of str) {
+                        ctx.fillText(ch, x, baseY);
+                        if (strokeW > 0) { ctx.lineWidth = strokeW; ctx.strokeText(ch, x, baseY); }
+                        x += ctx.measureText(ch).width + ls;
+                    }
+                };
+                const setFont = (cs) => {
+                    const px = parseFloat(cs.fontSize) * scale;
+                    const weight = boldFont ? 700 : (parseInt(cs.fontWeight, 10) || 500);
+                    ctx.font = `${weight} ${px}px ${cs.fontFamily}`;
+                    ctx.textBaseline = 'alphabetic';
+                    return px;
+                };
+                const ascentOf = (px) => {
+                    const m = ctx.measureText('Hg');
+                    return m.fontBoundingBoxAscent !== undefined ? m.fontBoundingBoxAscent : px * 0.8;
+                };
+                const descentOf = (px) => {
+                    const m = ctx.measureText('Hg');
+                    return m.fontBoundingBoxDescent !== undefined ? m.fontBoundingBoxDescent : px * 0.2;
+                };
+
+                // 1) Garis titik-titik (isi dari ::before)
+                receipt.querySelectorAll('.receipt-dots').forEach(el => {
+                    if (el.closest('.no-print')) return;
+                    if (!el.getClientRects().length) return;
+                    const r = el.getBoundingClientRect();
+                    const cs = getComputedStyle(el);
+                    const content = (getComputedStyle(el, '::before').content || '').replace(/^["']|["']$/g, '');
+                    if (!content || content === 'none') return;
+                    const px = setFont(cs);
+                    const ls = (parseFloat(cs.letterSpacing) || 0) * scale;
+                    const asc = ascentOf(px), desc = descentOf(px);
+                    const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.15);
+                    const lhPx = lh * scale;
+                    const baseY = (r.top - rr.top) * scale + (lhPx - (asc + desc)) / 2 + asc;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect((r.left - rr.left) * scale, (r.top - rr.top) * scale, r.width * scale, Math.max(r.height * scale, lhPx));
+                    ctx.clip();
+                    drawChars(content, (r.left - rr.left) * scale, baseY, cs, ls);
+                    ctx.restore();
+                });
+
+                // 2) Teks: tiap kata digambar pada posisi yang sama dengan di layar
+                const walker = document.createTreeWalker(receipt, NodeFilter.SHOW_TEXT);
+                const range = document.createRange();
+                let node;
+                while ((node = walker.nextNode())) {
+                    const el = node.parentElement;
+                    if (!el || el.closest('.no-print') || el.closest('.receipt-dots')) continue;
+                    const text = node.nodeValue;
+                    if (!text || !text.trim()) continue;
+                    const cs = getComputedStyle(el);
+                    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                    const px = setFont(cs);
+                    const asc = ascentOf(px);
+                    const ls = (parseFloat(cs.letterSpacing) || 0) * scale;
+                    const upper = cs.textTransform === 'uppercase';
+                    const re = /\S+/g;
+                    let m;
+                    while ((m = re.exec(text))) {
+                        range.setStart(node, m.index);
+                        range.setEnd(node, m.index + m[0].length);
+                        const rects = range.getClientRects();
+                        if (!rects.length) continue;
+                        const r = rects[0];
+                        const word = upper ? m[0].toUpperCase() : m[0];
+                        drawChars(word, (r.left - rr.left) * scale, (r.top - rr.top) * scale + asc, cs, ls);
+                    }
+                }
+
+                // 3) Gambar (logo)
+                receipt.querySelectorAll('img').forEach(img => {
+                    if (img.closest('.no-print') || !img.getClientRects().length || !img.complete || !img.naturalWidth) return;
+                    const r = img.getBoundingClientRect();
+                    if (!r.width || !r.height) return;
+                    ctx.save();
+                    try { ctx.filter = 'grayscale(1) contrast(1.6)'; } catch (e) {}
+                    ctx.drawImage(img, (r.left - rr.left) * scale, (r.top - rr.top) * scale, r.width * scale, r.height * scale);
+                    ctx.restore();
+                });
+
+                // 4) Ubah ke hitam-putih murni
+                const img = ctx.getImageData(0, 0, dots, H);
+                const d = img.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    const v = (d[i + 3] < 128 || lum >= threshold) ? 255 : 0;
+                    d[i] = d[i + 1] = d[i + 2] = v;
+                    d[i + 3] = 255;
+                }
+                ctx.putImageData(img, 0, 0);
+                return true;
+            } finally {
+                document.documentElement.classList.remove('print-measure');
+                receipt.style.width = prevW;
+                receipt.style.maxWidth = prevMax;
+            }
+        }
+
+        function openPrintPreview() {
+            let ok = false;
+            try { ok = renderPrintCanvas(); } catch (e) { console.error(e); }
+            if (!ok) { showToast('Gagal membuat gambar hasil cetak', 'error'); return; }
+            const canvas = document.getElementById('print-canvas');
+            document.getElementById('print-preview-img').src = canvas.toDataURL('image/png');
+            document.getElementById('print-preview-info').textContent = `${canvas.width} x ${canvas.height} dot, hitam-putih`;
+            const m = document.getElementById('print-preview-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closePrintPreview() {
+            const m = document.getElementById('print-preview-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function preparePrint(fromMql) {
+            const keepImage = fromMql === true && printImageReady;
+            document.querySelectorAll('.print-hide, .print-chain').forEach(el => {
+                el.classList.remove('print-hide', 'print-chain');
+            });
+            const html = document.documentElement;
+            html.classList.add('is-printing');
+            html.classList.remove('print-image', 'print-bold1', 'print-bold2');
+
             const receipt = document.getElementById('printable-receipt-area');
             if (!receipt) return;
             let node = receipt;
@@ -1497,20 +1753,36 @@
                 if (node !== receipt) node.classList.add('print-chain');
                 node = parent;
             }
+
+            const opts = getPrintOpts();
+            if (opts.imageMode) {
+                let ok = keepImage;
+                if (fromMql !== true) {
+                    try { ok = renderPrintCanvas(); } catch (e) { console.error('Gagal membuat gambar cetak, memakai cetak biasa', e); ok = false; }
+                    printImageReady = ok;
+                }
+                if (ok) html.classList.add('print-image');
+            }
+            if (!html.classList.contains('print-image')) {
+                if (opts.weight === 1) html.classList.add('print-bold1');
+                else if (opts.weight === 2) html.classList.add('print-bold2');
+            }
         }
 
         function cleanupPrint() {
-            document.documentElement.classList.remove('is-printing');
+            const html = document.documentElement;
+            html.classList.remove('is-printing', 'print-image', 'print-bold1', 'print-bold2');
+            printImageReady = false;
             document.querySelectorAll('.print-hide, .print-chain').forEach(el => {
                 el.classList.remove('print-hide', 'print-chain');
             });
         }
 
-        window.addEventListener('beforeprint', preparePrint);
+        window.addEventListener('beforeprint', () => preparePrint(false));
         window.addEventListener('afterprint', cleanupPrint);
         if (window.matchMedia) {
             const printMql = window.matchMedia('print');
-            const onPrintChange = (e) => { e.matches ? preparePrint() : cleanupPrint(); };
+            const onPrintChange = (e) => { e.matches ? preparePrint(true) : cleanupPrint(); };
             if (printMql.addEventListener) {
                 printMql.addEventListener('change', onPrintChange);
             } else if (printMql.addListener) {
@@ -3136,6 +3408,7 @@
             applyReceiptFormatToDOM();
             applyLayout();
             initLayoutEditor();
+            loadPrintOptsToUI();
             initRuler();
             initMiniRulers();
             selectFuel('BIO_SOLAR');
