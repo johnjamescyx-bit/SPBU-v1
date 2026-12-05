@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nota & Struk SPBU Pertamina - BIO_SOLAR & PREMIUM</title>
+    <title>Nota & Struk SPBU Pertamina - BIO_SOLAR, PREMIUM & PERTAMAX</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter untuk UI & Inconsolata untuk font struk thermal autentik -->
@@ -424,7 +424,7 @@
                         <!-- 1. Pilihan Jenis BBM -->
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Pilih Jenis BBM</label>
-                            <div class="grid grid-cols-2 gap-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <!-- BIO_SOLAR -->
                                 <button type="button" id="btn-fuel-solar" onclick="selectFuel('BIO_SOLAR')" class="relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white shadow-md transition-all text-left">
                                     <div class="flex items-center justify-between w-full mb-1">
@@ -443,6 +443,16 @@
                                     </div>
                                     <span class="text-lg sm:text-xl font-extrabold tracking-tight font-mono text-slate-900">PREMIUM</span>
                                     <span id="card-price-premium" class="text-xs sm:text-sm font-mono text-slate-600 mt-1">Harga Jual: Rp 10,000/L</span>
+                                </button>
+
+                                <!-- PERTAMAX (non subsidi, format struk berbeda) -->
+                                <button type="button" id="btn-fuel-pertamax" onclick="selectFuel('PERTAMAX')" class="relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-blue-50/70 hover:bg-blue-100/70 text-slate-800 transition-all text-left">
+                                    <div class="flex items-center justify-between w-full mb-1">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-blue-600 text-white tracking-wide">NON SUBSIDI / RON 92</span>
+                                        <i id="check-pertamax" class="fa-solid fa-circle-check text-blue-600 text-lg hidden"></i>
+                                    </div>
+                                    <span class="text-lg sm:text-xl font-extrabold tracking-tight font-mono text-slate-900">PERTAMAX</span>
+                                    <span id="card-price-pertamax" class="text-xs sm:text-sm font-mono text-slate-600 mt-1">Harga Jual: Rp 12,200/L</span>
                                 </button>
                             </div>
                         </div>
@@ -745,15 +755,27 @@
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-fuel-name">BIO_SOLAR</span>
                             </div>
+                            <div id="rec-pmx-row-price" class="flex hidden">
+                                <span class="rec-label-detail shrink-0">Harga/Liter</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-pmx-price">12,200</span>
+                            </div>
                             <div class="flex">
                                 <span class="rec-label-detail shrink-0">Volume</span>
                                 <span class="mr-1.5">:</span>
                                 <span id="rec-volume">34.56 liter</span>
                             </div>
+                            <div id="rec-pmx-row-total" class="flex hidden">
+                                <span class="rec-label-detail shrink-0">Total Harga</span>
+                                <span class="mr-1.5">:</span>
+                                <span id="rec-pmx-total">0</span>
+                            </div>
                         </div>
 
                         <div class="receipt-dots" aria-hidden="true"></div>
 
+                        <!-- ===== Format struk SUBSIDI (BIO_SOLAR & PREMIUM) ===== -->
+                        <div id="rec-subsidy-block">
                         <!-- 4. Informasi Harga BBM (Rp/Liter) -->
                         <div class="mb-2 space-y-0.5">
                             <div>Informasi Harga BBM (Rp/Liter)</div>
@@ -806,6 +828,8 @@
 
                         <div class="receipt-dots" aria-hidden="true"></div>
 
+                        </div>
+
                         <!-- 6. CASH & CHANGE -->
                         <div class="my-2 space-y-2">
                             <div>
@@ -827,11 +851,19 @@
                             <span id="rec-plate">BK9154TQ</span>
                         </div>
 
+                        <div id="rec-footer-wrap">
                         <div class="receipt-dots" aria-hidden="true"></div>
 
                         <!-- 8. Catatan Subsidi Pemerintah -->
                         <div id="rec-footer-block" class="mt-2 text-center px-1">
                             <p id="rec-footer-text">Anda mendapat subsidi dari Pemerintah sebesar Rp 521,639 (Perhitungan Subsidi Unaudited atau Estimasi). Gunakan BBM Subsidi secara bijak.</p>
+                        </div>
+                        </div>
+
+                        <!-- 9. Kalimat penutup (paling bawah) -->
+                        <div class="receipt-dots" aria-hidden="true"></div>
+                        <div id="rec-closing-block" class="mt-2 text-center px-1 uppercase">
+                            <p id="rec-closing-text">TERIMA KASIH DAN SELAMAT JALAN</p>
                         </div>
 
                     </div>
@@ -910,6 +942,7 @@
                             <option value="ALL">Semua BBM</option>
                             <option value="BIO_SOLAR">BIO_SOLAR</option>
                             <option value="PREMIUM">PREMIUM</option>
+                            <option value="PERTAMAX">PERTAMAX</option>
                         </select>
 
                         <button type="button" onclick="confirmClearAllHistory()" class="px-3.5 py-2 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition flex items-center gap-1.5">
@@ -1062,6 +1095,19 @@
                                 <span id="preview-premium-subsidi" class="font-mono font-bold text-emerald-700">Rp 0</span>
                             </div>
                         </div>
+
+                        <!-- PERTAMAX (non subsidi) -->
+                        <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-3 md:col-span-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-extrabold font-mono text-slate-900">PERTAMAX</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">NON SUBSIDI</span>
+                            </div>
+                            <div>
+                                <label for="set-pertamax-jual" class="block text-xs font-semibold text-slate-600 mb-1">Harga Jual Konsumen (Rp/Liter)</label>
+                                <input type="number" id="set-pertamax-jual" required min="1" step="1" class="w-full px-3.5 py-2 text-sm font-bold font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <p class="text-[11px] text-slate-500">Pertamax tidak bersubsidi, jadi struknya hanya memuat Harga/Liter dan Total Harga (tanpa baris subsidi pemerintah dan tanpa catatan subsidi di bawah).</p>
+                        </div>
                     </div>
 
                     <!-- Teks Footer Struk -->
@@ -1072,6 +1118,10 @@
                         </div>
                         <textarea id="set-footer-template" rows="3" class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none leading-relaxed" placeholder="Masukkan catatan bagian bawah struk..."></textarea>
                         <p class="text-[11px] text-slate-500 mt-1">Gunakan kode <code class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-bold text-slate-700">{SUBSIDI}</code> agar nominal subsidi terisi otomatis sesuai transaksi.</p>
+
+                        <label for="set-closing-text" class="block text-xs font-bold text-slate-700 mt-4 mb-1.5">Kalimat Penutup (paling bawah struk)</label>
+                        <input type="text" id="set-closing-text" class="w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase bg-slate-50 focus:bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" placeholder="TERIMA KASIH DAN SELAMAT JALAN">
+                        <p class="text-[11px] text-slate-500 mt-1">Dikosongkan = kalimat penutup tidak dicetak.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100">
@@ -1143,7 +1193,7 @@
     <!-- Footer Aplikasi -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-            <p>Sistem Cetak Nota & Struk Thermal SPBU Pertamina (BIO_SOLAR & PREMIUM)</p>
+            <p>Sistem Cetak Nota & Struk Thermal SPBU Pertamina (BIO_SOLAR, PREMIUM & PERTAMAX)</p>
             <p>Kompatibel dengan Printer Thermal 58mm & 80mm</p>
         </div>
     </footer>
@@ -1218,7 +1268,9 @@
             solarJual: 6800,
             premiumNonSubsidi: 10000,
             premiumJual: 10000,
+            pertamaxJual: 12200,
             footerTemplate: DEFAULT_FOOTER_TEMPLATE,
+            closingText: 'TERIMA KASIH DAN SELAMAT JALAN',
             logoPngData: '',
             logoGrayscale: true,
             receiptFormat: {
@@ -1505,6 +1557,9 @@
                 const jual = Number(appSettings.solarJual) || 0;
                 const subsidi = Math.max(0, nonSubsidi - jual);
                 return { nonSubsidi, jual, subsidi };
+            } else if (fuelType === 'PERTAMAX') {
+                const jual = Number(appSettings.pertamaxJual) || 0;
+                return { nonSubsidi: jual, jual, subsidi: 0 };
             } else {
                 const nonSubsidi = Number(appSettings.premiumNonSubsidi) || 0;
                 const jual = Number(appSettings.premiumJual) || 0;
@@ -1515,24 +1570,26 @@
 
         function selectFuel(fuelType) {
             currentFuel = fuelType;
-            const btnSolar = document.getElementById('btn-fuel-solar');
-            const btnPremium = document.getElementById('btn-fuel-premium');
-            const checkSolar = document.getElementById('check-solar');
-            const checkPremium = document.getElementById('check-premium');
-
-            if (fuelType === 'BIO_SOLAR') {
-                btnSolar.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white shadow-md transition-all text-left';
-                checkSolar.classList.remove('hidden');
-
-                btnPremium.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-amber-50/70 hover:bg-amber-100/70 text-slate-800 transition-all text-left';
-                checkPremium.classList.add('hidden');
-            } else {
-                btnPremium.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-amber-500 bg-amber-400 text-amber-950 shadow-md transition-all text-left';
-                checkPremium.classList.remove('hidden');
-
-                btnSolar.className = 'relative flex flex-col items-start p-4 rounded-2xl border-2 border-slate-200 bg-slate-100 hover:bg-slate-200/70 text-slate-800 transition-all text-left';
-                checkSolar.classList.add('hidden');
-            }
+            const styles = {
+                BIO_SOLAR: { id: 'solar',   on: 'border-slate-900 bg-slate-900 text-white shadow-md',     off: 'border-slate-200 bg-slate-100 hover:bg-slate-200/70 text-slate-800' },
+                PREMIUM:   { id: 'premium', on: 'border-amber-500 bg-amber-400 text-amber-950 shadow-md', off: 'border-slate-200 bg-amber-50/70 hover:bg-amber-100/70 text-slate-800' },
+                PERTAMAX:  { id: 'pertamax', on: 'border-blue-700 bg-blue-600 text-white shadow-md',      off: 'border-slate-200 bg-blue-50/70 hover:bg-blue-100/70 text-slate-800' }
+            };
+            const base = 'relative flex flex-col items-start p-4 rounded-2xl border-2 transition-all text-left ';
+            Object.keys(styles).forEach(key => {
+                const st = styles[key];
+                const btn = document.getElementById('btn-fuel-' + st.id);
+                const chk = document.getElementById('check-' + st.id);
+                if (!btn) return;
+                const active = key === fuelType;
+                btn.className = base + (active ? st.on : st.off);
+                if (chk) chk.classList.toggle('hidden', !active);
+            });
+            // Ikon centang di kartu terpilih memakai warna putih agar terbaca
+            const chkSolar = document.getElementById('check-solar');
+            if (chkSolar) chkSolar.className = 'fa-solid fa-circle-check text-emerald-400 text-lg' + (fuelType === 'BIO_SOLAR' ? '' : ' hidden');
+            const chkPmx = document.getElementById('check-pertamax');
+            if (chkPmx) chkPmx.className = 'fa-solid fa-circle-check text-lg ' + (fuelType === 'PERTAMAX' ? 'text-white' : 'text-blue-600 hidden');
 
             handleAmountChange(inputMode);
         }
@@ -1588,10 +1645,13 @@
                 volume = prices.jual > 0 ? Number((totalKonsumen / prices.jual).toFixed(2)) : 0;
             }
 
-            const totalNonSubsidi = Math.round(volume * prices.nonSubsidi);
-            const totalSubsidi = Math.max(0, totalNonSubsidi - totalKonsumen);
+            const isSubsidized = currentFuel !== 'PERTAMAX';
+            // Pertamax tidak bersubsidi: total harga = yang dibayar konsumen
+            const totalNonSubsidi = isSubsidized ? Math.round(volume * prices.nonSubsidi) : totalKonsumen;
+            const totalSubsidi = isSubsidized ? Math.max(0, totalNonSubsidi - totalKonsumen) : 0;
 
             return {
+                isSubsidized,
                 fuelType: currentFuel,
                 priceNonSubsidi: prices.nonSubsidi,
                 priceSubsidi: prices.subsidi,
@@ -1699,6 +1759,15 @@
             document.getElementById('rec-fuel-name').textContent = calc.fuelType;
             document.getElementById('rec-volume').textContent = formatVolumeReceipt(calc.volume);
 
+            // Format struk: subsidi (Solar/Premium) atau non subsidi (Pertamax)
+            document.getElementById('rec-subsidy-block').classList.toggle('hidden', !calc.isSubsidized);
+            document.getElementById('rec-pmx-row-price').classList.toggle('hidden', calc.isSubsidized);
+            document.getElementById('rec-pmx-row-total').classList.toggle('hidden', calc.isSubsidized);
+            document.getElementById('rec-footer-wrap').classList.toggle('hidden', !calc.isSubsidized);
+            document.getElementById('rec-pmx-price').textContent = formatCommaNumber(calc.priceJual);
+            document.getElementById('rec-pmx-total').textContent = formatCommaNumber(calc.totalKonsumen);
+            requestAnimationFrame(() => { if (typeof updateMiniRulers === 'function') updateMiniRulers(); });
+
             // Informasi Harga BBM (Rp/Liter)
             document.getElementById('rec-price-nonsubsidi').textContent = formatCommaNumber(calc.priceNonSubsidi);
             document.getElementById('rec-price-subsidi').textContent = formatCommaNumber(calc.priceSubsidi);
@@ -1739,6 +1808,11 @@
             const template = appSettings.footerTemplate || DEFAULT_FOOTER_TEMPLATE;
             const footerText = template.replace(/\{SUBSIDI\}/g, formatCommaNumber(calc.totalSubsidi));
             document.getElementById('rec-footer-text').textContent = footerText;
+
+            // Kalimat penutup paling bawah struk
+            const closing = appSettings.closingText !== undefined ? appSettings.closingText : DEFAULT_SETTINGS.closingText;
+            document.getElementById('rec-closing-text').textContent = closing;
+            document.getElementById('rec-closing-block').classList.toggle('hidden', !closing);
         }
 
         function setPaperWidth(size) {
@@ -2123,12 +2197,15 @@
             let totalSubsidi = 0;
             let solarLiter = 0;
             let premiumLiter = 0;
+            let pertamaxLiter = 0;
 
             transactionHistory.forEach(item => {
                 totalRevenue += Number(item.totalKonsumen) || 0;
                 totalSubsidi += Number(item.totalSubsidi) || 0;
                 if (item.fuelType === 'BIO_SOLAR') {
                     solarLiter += Number(item.volume) || 0;
+                } else if (item.fuelType === 'PERTAMAX') {
+                    pertamaxLiter += Number(item.volume) || 0;
                 } else {
                     premiumLiter += Number(item.volume) || 0;
                 }
@@ -2136,8 +2213,8 @@
 
             document.getElementById('stat-total-count').textContent = totalCount;
             document.getElementById('stat-total-revenue').textContent = formatRupiahUI(totalRevenue);
-            document.getElementById('stat-total-liter').textContent = `${(solarLiter + premiumLiter).toFixed(2)} L`;
-            document.getElementById('stat-liter-breakdown').textContent = `Solar: ${solarLiter.toFixed(2)} L | Premium: ${premiumLiter.toFixed(2)} L`;
+            document.getElementById('stat-total-liter').textContent = `${(solarLiter + premiumLiter + pertamaxLiter).toFixed(2)} L`;
+            document.getElementById('stat-liter-breakdown').textContent = `Solar: ${solarLiter.toFixed(2)} L | Premium: ${premiumLiter.toFixed(2)} L | Pertamax: ${pertamaxLiter.toFixed(2)} L`;
             document.getElementById('stat-total-subsidi').textContent = formatRupiahUI(totalSubsidi);
         }
 
@@ -2169,7 +2246,7 @@
             tbody.innerHTML = filtered.map(item => {
                 const badgeClass = item.fuelType === 'BIO_SOLAR'
                     ? 'bg-slate-800 text-white'
-                    : 'bg-amber-400 text-amber-950';
+                    : (item.fuelType === 'PERTAMAX' ? 'bg-blue-600 text-white' : 'bg-amber-400 text-amber-950');
 
                 return `
                     <tr class="hover:bg-slate-50/90 transition">
@@ -2484,7 +2561,9 @@
             document.getElementById('set-solar-jual').value = appSettings.solarJual;
             document.getElementById('set-premium-nonsubsidi').value = appSettings.premiumNonSubsidi;
             document.getElementById('set-premium-jual').value = appSettings.premiumJual;
+            document.getElementById('set-pertamax-jual').value = appSettings.pertamaxJual;
             document.getElementById('set-footer-template').value = appSettings.footerTemplate || DEFAULT_FOOTER_TEMPLATE;
+            document.getElementById('set-closing-text').value = appSettings.closingText !== undefined ? appSettings.closingText : DEFAULT_SETTINGS.closingText;
 
             const isGray = appSettings.logoGrayscale !== false;
             document.getElementById('set-logo-grayscale').checked = isGray;
@@ -2508,6 +2587,7 @@
 
             document.getElementById('card-price-solar').textContent = `Harga Jual: Rp ${formatCommaNumber(appSettings.solarJual)}/L`;
             document.getElementById('card-price-premium').textContent = `Harga Jual: Rp ${formatCommaNumber(appSettings.premiumJual)}/L`;
+            document.getElementById('card-price-pertamax').textContent = `Harga Jual: Rp ${formatCommaNumber(appSettings.pertamaxJual)}/L`;
 
             renderSpbuSelectorAndCards();
             renderReceiptLogo();
@@ -2521,7 +2601,9 @@
             appSettings.solarJual = Math.max(1, Number(document.getElementById('set-solar-jual').value) || DEFAULT_SETTINGS.solarJual);
             appSettings.premiumNonSubsidi = Math.max(0, Number(document.getElementById('set-premium-nonsubsidi').value) || 0);
             appSettings.premiumJual = Math.max(1, Number(document.getElementById('set-premium-jual').value) || DEFAULT_SETTINGS.premiumJual);
+            appSettings.pertamaxJual = Math.max(1, Number(document.getElementById('set-pertamax-jual').value) || DEFAULT_SETTINGS.pertamaxJual);
             appSettings.footerTemplate = document.getElementById('set-footer-template').value.trim() || DEFAULT_FOOTER_TEMPLATE;
+            appSettings.closingText = document.getElementById('set-closing-text').value.trim().toUpperCase();
             appSettings.logoPngData = tempLogoPngData;
             appSettings.logoGrayscale = document.getElementById('set-logo-grayscale').checked;
 
