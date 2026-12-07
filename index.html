@@ -280,6 +280,8 @@
                 max-width: none !important;
                 zoom: var(--print-zoom, 0.9026);
                 margin: 0 auto !important;
+                position: relative !important;
+                left: calc(var(--print-shift, 0mm) / var(--print-zoom, 1)) !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 box-shadow: none !important;
@@ -311,7 +313,18 @@
         @media print {
             /* Mode gambar hitam-putih (tajam untuk printer thermal): hanya gambar yang dicetak */
             html.print-image body > *:not(#print-canvas-wrap) { display: none !important; }
-            html.print-image #print-canvas-wrap { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            html.print-image,
+            html.print-image body { overflow: hidden !important; }
+            html.print-image #print-canvas-wrap {
+                display: block !important;
+                width: var(--print-w, 72mm) !important;
+                max-width: 100% !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                position: relative !important;
+                left: var(--print-shift, 0mm) !important;
+                background: #fff !important;
+            }
             html.print-image #print-canvas {
                 display: block !important;
                 width: 100% !important;
@@ -732,7 +745,7 @@
                                 <div>
                                     <label class="block font-semibold text-slate-700 mb-1">Lebar gambar (dot)</label>
                                     <select id="opt-print-dots" onchange="savePrintOpts()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
-                                        <option value="auto">Otomatis (58mm=384, 80mm=576)</option>
+                                        <option value="auto">Otomatis (8 dot per mm)</option>
                                         <option value="384">384 (58mm)</option>
                                         <option value="464">464 (58mm penuh)</option>
                                         <option value="576">576 (80mm)</option>
@@ -740,7 +753,37 @@
                                     </select>
                                 </div>
                             </div>
-                            <button type="button" onclick="openPrintPreview()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Lihat Hasil Cetak (hitam-putih)</button>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Lebar area cetak (mm)</label>
+                                    <select id="opt-print-width" onchange="savePrintOpts()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none">
+                                        <option value="auto">Otomatis (58mm=48, 80mm=72)</option>
+                                        <option value="44">44 mm</option>
+                                        <option value="46">46 mm</option>
+                                        <option value="48">48 mm</option>
+                                        <option value="50">50 mm</option>
+                                        <option value="54">54 mm</option>
+                                        <option value="56">56 mm</option>
+                                        <option value="58">58 mm (penuh)</option>
+                                        <option value="64">64 mm</option>
+                                        <option value="68">68 mm</option>
+                                        <option value="70">70 mm</option>
+                                        <option value="72">72 mm</option>
+                                        <option value="76">76 mm</option>
+                                        <option value="80">80 mm (penuh)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700 mb-1">Geser posisi cetak (mm)</label>
+                                    <input type="number" id="opt-print-shift" step="0.5" min="-15" max="15" value="0" oninput="savePrintOpts()" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg font-semibold text-slate-800 outline-none" placeholder="0">
+                                    <span class="block text-[10px] text-slate-500 mt-0.5">Minus (-) = geser ke kiri</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="openPrintPreview()" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Lihat Hasil Cetak</button>
+                                <button type="button" onclick="printTestPattern()" class="py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-amber-950 font-bold transition">Cetak Uji Lebar</button>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Jika hasil cetak terpotong di kanan atau kiri, kecilkan lebar area cetak atau geser posisinya. Tombol <b>Cetak Uji Lebar</b> mencetak penggaris milimeter untuk melihat bagian mana yang terpotong.</p>
                         </div>
 
                         <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -1374,7 +1417,7 @@
             footerTemplate: DEFAULT_FOOTER_TEMPLATE,
             closingText: 'TERIMA KASIH DAN SELAMAT JALAN',
             layout: { order: [], hidden: [], custom: [] },
-            printOpts: { imageMode: true, weight: 1, dots: 'auto' },
+            printOpts: { imageMode: true, weight: 1, dots: 'auto', widthMm: 'auto', shiftMm: 0 },
             logoPngData: '',
             logoGrayscale: true,
             receiptFormat: {
@@ -1555,17 +1598,42 @@
             return {
                 imageMode: o.imageMode !== false,
                 weight: [0, 1, 2].includes(Number(o.weight)) ? Number(o.weight) : 1,
-                dots: o.dots || 'auto'
+                dots: o.dots || 'auto',
+                widthMm: o.widthMm || 'auto',
+                shiftMm: Number(o.shiftMm) || 0
             };
+        }
+
+        // Lebar area cetak (mm): otomatis = area cetak umum printer thermal (58mm -> 48mm, 80mm -> 72mm)
+        function getPrintWidthMm() {
+            const o = getPrintOpts();
+            const paper = (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm';
+            if (o.widthMm !== 'auto' && Number(o.widthMm) > 0) return Number(o.widthMm);
+            return paper === '58mm' ? 48 : 72;
+        }
+
+        function applyPrintVars() {
+            const o = getPrintOpts();
+            const paper = (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm';
+            const mm = getPrintWidthMm();
+            const baseW = paper === '58mm' ? 255 : 335;
+            const rootSt = document.documentElement.style;
+            rootSt.setProperty('--print-w', mm + 'mm');
+            rootSt.setProperty('--print-shift', o.shiftMm + 'mm');
+            rootSt.setProperty('--print-base-width', baseW + 'px');
+            rootSt.setProperty('--print-zoom', String(((mm * 96 / 25.4) / baseW).toFixed(4)));
         }
 
         function savePrintOpts() {
             appSettings.printOpts = {
                 imageMode: document.getElementById('opt-print-image').checked,
                 weight: Number(document.getElementById('opt-print-weight').value) || 0,
-                dots: document.getElementById('opt-print-dots').value || 'auto'
+                dots: document.getElementById('opt-print-dots').value || 'auto',
+                widthMm: document.getElementById('opt-print-width').value || 'auto',
+                shiftMm: Number(document.getElementById('opt-print-shift').value) || 0
             };
             try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings)); } catch (e) {}
+            applyPrintVars();
         }
 
         function loadPrintOptsToUI() {
@@ -1575,6 +1643,9 @@
             a.checked = o.imageMode;
             document.getElementById('opt-print-weight').value = String(o.weight);
             document.getElementById('opt-print-dots').value = String(o.dots);
+            document.getElementById('opt-print-width').value = String(o.widthMm);
+            document.getElementById('opt-print-shift').value = String(o.shiftMm);
+            applyPrintVars();
         }
 
         // Menggambar ulang struk ke canvas pada resolusi printer lalu diubah menjadi hitam-putih murni (1-bit).
@@ -1586,7 +1657,7 @@
 
             const opts = getPrintOpts();
             const paper = (appSettings.receiptFormat && appSettings.receiptFormat.paperWidth) || '80mm';
-            const dots = opts.dots === 'auto' ? (paper === '58mm' ? 384 : 576) : (Number(opts.dots) || 576);
+            const dots = opts.dots === 'auto' ? Math.round(getPrintWidthMm() * 8) : (Number(opts.dots) || 576);
             const baseW = paper === '58mm' ? 255 : 335;
 
             // Ukur pada lebar baku (sama seperti saat dicetak), lalu kembalikan
@@ -1714,6 +1785,68 @@
             }
         }
 
+        let printTestMode = false;
+
+        // Penggaris milimeter untuk menguji lebar & posisi cetak
+        function renderTestCanvas() {
+            const canvas = document.getElementById('print-canvas');
+            const opts = getPrintOpts();
+            const mm = getPrintWidthMm();
+            const dots = opts.dots === 'auto' ? Math.round(mm * 8) : (Number(opts.dots) || 576);
+            const pxMm = dots / mm;
+            const H = Math.round(pxMm * 30);
+            canvas.width = dots;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, dots, H);
+            ctx.fillStyle = '#000';
+            ctx.strokeStyle = '#000';
+            // bingkai tepi
+            ctx.lineWidth = 4;
+            ctx.strokeRect(2, 2, dots - 4, H - 4);
+            // garis tebal di tepi kiri & kanan
+            ctx.fillRect(0, 0, 8, H);
+            ctx.fillRect(dots - 8, 0, 8, H);
+            // skala milimeter
+            for (let i = 0; i <= mm; i++) {
+                const x = Math.round(i * pxMm);
+                const len = i % 10 === 0 ? pxMm * 4 : (i % 5 === 0 ? pxMm * 2.6 : pxMm * 1.4);
+                ctx.fillRect(Math.min(x, dots - 2), 10, 2, len);
+                if (i % 10 === 0 && i > 0 && x > 24 && x < dots - 24) {
+                    ctx.font = `bold ${Math.round(pxMm * 2.6)}px monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(String(i), x, 10 + pxMm * 4 + pxMm * 3);
+                }
+            }
+            ctx.textAlign = 'left';
+            ctx.font = `bold ${Math.round(pxMm * 3)}px monospace`;
+            ctx.fillText('KIRI', 14, H - pxMm * 14);
+            ctx.textAlign = 'right';
+            ctx.fillText('KANAN', dots - 14, H - pxMm * 14);
+            ctx.textAlign = 'center';
+            ctx.font = `bold ${Math.round(pxMm * 3.2)}px monospace`;
+            ctx.fillText(`LEBAR ${mm} mm`, dots / 2, H - pxMm * 8);
+            ctx.font = `${Math.round(pxMm * 2.6)}px monospace`;
+            ctx.fillText('Garis tebal kiri & kanan harus', dots / 2, H - pxMm * 4.2);
+            ctx.fillText('terlihat semua di kertas', dots / 2, H - pxMm * 1.2);
+            const img = ctx.getImageData(0, 0, dots, H);
+            const d = img.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const v = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) < 160 ? 0 : 255;
+                d[i] = d[i + 1] = d[i + 2] = v;
+                d[i + 3] = 255;
+            }
+            ctx.putImageData(img, 0, 0);
+            return true;
+        }
+
+        function printTestPattern() {
+            applyPrintVars();
+            printTestMode = true;
+            setTimeout(() => { window.print(); }, 50);
+        }
+
         function openPrintPreview() {
             let ok = false;
             try { ok = renderPrintCanvas(); } catch (e) { console.error(e); }
@@ -1755,10 +1888,10 @@
             }
 
             const opts = getPrintOpts();
-            if (opts.imageMode) {
+            if (opts.imageMode || printTestMode) {
                 let ok = keepImage;
                 if (fromMql !== true) {
-                    try { ok = renderPrintCanvas(); } catch (e) { console.error('Gagal membuat gambar cetak, memakai cetak biasa', e); ok = false; }
+                    try { ok = printTestMode ? renderTestCanvas() : renderPrintCanvas(); } catch (e) { console.error('Gagal membuat gambar cetak, memakai cetak biasa', e); ok = false; }
                     printImageReady = ok;
                 }
                 if (ok) html.classList.add('print-image');
@@ -1773,6 +1906,7 @@
             const html = document.documentElement;
             html.classList.remove('is-printing', 'print-image', 'print-bold1', 'print-bold2');
             printImageReady = false;
+            printTestMode = false;
             document.querySelectorAll('.print-hide, .print-chain').forEach(el => {
                 el.classList.remove('print-hide', 'print-chain');
             });
@@ -2147,8 +2281,7 @@
 
             // Lebar cetak = lebar pratinjau (px) x zoom, supaya persis selebar kertas
             // 58mm = 219.2px -> 219.2/255 = 0.8596 | 80mm = 302.4px -> 302.4/335 = 0.9026
-            rootSt.setProperty('--print-base-width', size === '58mm' ? '255px' : '335px');
-            rootSt.setProperty('--print-zoom', size === '58mm' ? '0.8596' : '0.9026');
+            applyPrintVars();
 
             const rulerWrap = document.getElementById('ruler-wrap');
             if (rulerWrap) {
